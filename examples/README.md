@@ -1,0 +1,50 @@
+# Synthetic examples — interface tests only
+
+这两个夹具由本项目为测试接口编写，**不是组织方提供的固定案例、不是真实实验方案、
+也不能作为工艺条件引用**。`source.md` 明示其合成属性；模型 `evidence.source`
+均为相应的 synthetic fixture，不引用外部文献。
+
+## `apparatus-loop/`
+
+10 个实体、11 条关系和一个热区：
+
+- 供料—泵—预热—反应—分离—产品主物流；
+- 蒸汽能量流、分离器废气流和回收溶剂回流；
+- 反应器—温度传感器—控制器—预热器信息/控制链；
+- 明确端口对、缺省接口（不补写）、两个独立数值证据；
+- 设备/仪表泳道和热区 false containment 回归；
+- 长回流与控制回边绕行，彩色箭头 SVG 与 PNG/PDF 一致性。
+
+## `technical-route/`
+
+6 个实体、7 条关系和三个阶段组：
+
+- 步骤 1 制备样品；
+- 并行步骤 2a 光谱和 2b 组成表征，不伪造两者先后；
+- 步骤 3 数据整合、步骤 4 质控决策及步骤 5 里程碑；
+- pass/fail 条件，其中 fail 通过回流到步骤 1；
+- 图中可见的步骤前缀与 `precedes` 递增校验。
+
+## 运行
+
+仓库根目录：
+
+```bash
+python scripts/model_check.py examples/apparatus-loop/model.json \
+  --out examples/apparatus-loop/model-check.json
+python scripts/make_schematic.py examples/apparatus-loop/model.json \
+  -o examples/apparatus-loop/figure.svg
+python scripts/verify_svg.py examples/apparatus-loop/model.json \
+  examples/apparatus-loop/figure.svg --out examples/apparatus-loop/verify.json
+python scripts/export_svg.py examples/apparatus-loop/figure.svg \
+  --outdir examples/apparatus-loop/exports
+```
+
+将路径替换为 `examples/technical-route` 可运行第二个例子。也可以完整执行：
+
+```bash
+python scripts/smoke_test.py
+```
+
+烟雾测试还会在临时工作区生成错误 SVG、要求验证器非零退出，并实际调用 PNG/PDF 后端。
+没有真实源数据的正式场景不得复制这些模型中的位号、工作条件或研究结果。

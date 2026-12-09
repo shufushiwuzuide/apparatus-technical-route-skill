@@ -1,0 +1,32 @@
+{
+  "title": "Synthetic apparatus with recycle and control (interface example)",
+  "canvas_width": 1180,
+  "entities": [
+    {"id":"FT101","label":"Feed tank FT-101","type":"feed vessel","kind":"component","evidence":{"quote":"Feed tank FT-101","locator":"source.md line 6","source":"synthetic apparatus fixture"}},
+    {"id":"P101","label":"Pump P-101","type":"pump","kind":"component","evidence":{"quote":"pump P-101 suction","locator":"source.md line 6","source":"synthetic apparatus fixture"}},
+    {"id":"SU101","label":"Steam utility SU-101","type":"utility supply","kind":"utility","evidence":{"quote":"Steam utility SU-101 supplies heat","locator":"source.md line 7","source":"synthetic apparatus fixture"}},
+    {"id":"E101","label":"Preheater E-101","type":"heat exchanger","kind":"component","evidence":{"quote":"Preheater E-101 sends feed","locator":"source.md line 8","source":"synthetic apparatus fixture"}},
+    {"id":"R101","label":"Reactor R-101","type":"reactor","kind":"component","evidence":{"quote":"Reactor R-101 outlet feeds separator V-102","locator":"source.md line 9","source":"synthetic apparatus fixture"}},
+    {"id":"V102","label":"Separator V-102","type":"separator","kind":"component","evidence":{"quote":"Separator V-102 sends product","locator":"source.md line 10","source":"synthetic apparatus fixture"}},
+    {"id":"PT102","label":"Product tank PT-102","type":"product receiver","kind":"output","evidence":{"quote":"product tank PT-102","locator":"source.md line 10","source":"synthetic apparatus fixture"}},
+    {"id":"WO102","label":"Waste outlet WO-102","type":"off-gas outlet","kind":"waste","evidence":{"quote":"waste outlet WO-102","locator":"source.md line 11","source":"synthetic apparatus fixture"}},
+    {"id":"TT101","label":"TT-101","type":"temperature sensor","kind":"sensor","lane":1,"evidence":{"quote":"R-101 temperature is read by TT-101","locator":"source.md line 13","source":"synthetic apparatus fixture"}},
+    {"id":"TIC101","label":"TIC-101","type":"temperature controller","kind":"controller","lane":1,"evidence":{"quote":"controller TIC-101","locator":"source.md line 14","source":"synthetic apparatus fixture"}}
+  ],
+  "groups": [
+    {"id":"HOT","label":"hot section","kind":"zone","members":["E101","R101","TT101"],"evidence":{"quote":"The hot section comprises preheater E-101, reactor R-101 and temperature sensor TT-101","locator":"source.md line 16","source":"synthetic apparatus fixture"}}
+  ],
+  "relations": [
+    {"id":"f1","from":"FT101","to":"P101","type":"material_flow","direction":"A_to_B","from_port":"outlet","to_port":"suction","evidence":{"quote":"Feed tank FT-101 outlet connects to pump P-101 suction","locator":"source.md line 6","source":"synthetic apparatus fixture"}},
+    {"id":"f2","from":"P101","to":"E101","type":"material_flow","direction":"A_to_B","value_label":"2.5 L/min","data_evidence":{"quote":"P-101 delivers 2.5 L/min to preheater E-101","locator":"source.md line 6","source":"synthetic apparatus fixture"},"evidence":{"quote":"P-101 delivers 2.5 L/min to preheater E-101","locator":"source.md line 6","source":"synthetic apparatus fixture"}},
+    {"id":"e1","from":"SU101","to":"E101","type":"energy_flow","direction":"A_to_B","evidence":{"quote":"Steam utility SU-101 supplies heat to preheater E-101","locator":"source.md line 7","source":"synthetic apparatus fixture"}},
+    {"id":"f3","from":"E101","to":"R101","type":"material_flow","direction":"A_to_B","value_label":"80 °C","data_evidence":{"quote":"Preheater E-101 sends feed to reactor R-101 at 80 °C","locator":"source.md line 8","source":"synthetic apparatus fixture"},"evidence":{"quote":"Preheater E-101 sends feed to reactor R-101 at 80 °C","locator":"source.md line 8","source":"synthetic apparatus fixture"}},
+    {"id":"f4","from":"R101","to":"V102","type":"material_flow","direction":"A_to_B","from_port":"outlet","to_port":"inlet","evidence":{"quote":"Reactor R-101 outlet feeds separator V-102 inlet","locator":"source.md line 9","source":"synthetic apparatus fixture"}},
+    {"id":"f5","from":"V102","to":"PT102","type":"material_flow","direction":"A_to_B","evidence":{"quote":"Separator V-102 sends product to product tank PT-102","locator":"source.md line 10","source":"synthetic apparatus fixture"}},
+    {"id":"f6","from":"V102","to":"WO102","type":"waste_flow","direction":"A_to_B","evidence":{"quote":"Separator V-102 sends off-gas to waste outlet WO-102","locator":"source.md line 11","source":"synthetic apparatus fixture"}},
+    {"id":"f7","from":"V102","to":"FT101","type":"recycle","direction":"A_to_B","label":"recovered solvent","evidence":{"quote":"Separator V-102 returns recovered solvent to feed tank FT-101 as a recycle loop","locator":"source.md line 12","source":"synthetic apparatus fixture"}},
+    {"id":"i1","from":"R101","to":"TT101","type":"measures","direction":"A_to_B","evidence":{"quote":"R-101 temperature is read by TT-101","locator":"source.md line 13","source":"synthetic apparatus fixture"}},
+    {"id":"i2","from":"TT101","to":"TIC101","type":"information_flow","direction":"A_to_B","evidence":{"quote":"TT-101 transmits its reading to controller TIC-101","locator":"source.md line 14","source":"synthetic apparatus fixture"}},
+    {"id":"i3","from":"TIC101","to":"E101","type":"controls","direction":"A_to_B","label":"heat control","evidence":{"quote":"TIC-101 controls heat supply to preheater E-101","locator":"source.md line 15","source":"synthetic apparatus fixture"}}
+  ]
+}

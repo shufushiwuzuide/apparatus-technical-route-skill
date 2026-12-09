@@ -1,0 +1,26 @@
+{
+  "title": "Synthetic numbered technical route (interface example)",
+  "canvas_width": 1120,
+  "entities": [
+    {"id":"PREP","step":"1","label":"Prepare and label sample","type":"sample preparation","kind":"process","evidence":{"quote":"Step 1 prepares and labels the sample in the preparation stage","locator":"source.md line 6","source":"synthetic route fixture"}},
+    {"id":"SPECTRA","step":"2a","label":"Acquire spectra","type":"characterisation branch A","kind":"process","evidence":{"quote":"step 2a acquires spectra from the labelled sample","locator":"source.md line 7","source":"synthetic route fixture"}},
+    {"id":"COMPOSITION","step":"2b","label":"Measure composition","type":"characterisation branch B","kind":"process","evidence":{"quote":"step 2b measures the composition of the same labelled sample","locator":"source.md line 8","source":"synthetic route fixture"}},
+    {"id":"INTEGRATE","step":"3","label":"Integrate both datasets","type":"data integration","kind":"process","evidence":{"quote":"Step 3 integrates the spectra from step 2a and the composition data from step 2b","locator":"source.md line 9","source":"synthetic route fixture"}},
+    {"id":"QC","step":"4","label":"Quality-control decision","type":"decision point","kind":"decision","evidence":{"quote":"Step 4 applies a quality-control decision to the integrated result","locator":"source.md line 10","source":"synthetic route fixture"}},
+    {"id":"MILESTONE","step":"5","label":"Validated method","type":"final milestone","kind":"milestone","evidence":{"quote":"step 5 records the validated method as the final milestone","locator":"source.md line 12","source":"synthetic route fixture"}}
+  ],
+  "groups": [
+    {"id":"STAGE_PREP","label":"Stage I · preparation","kind":"stage","members":["PREP"],"evidence":{"quote":"Preparation contains step 1","locator":"source.md line 13","source":"synthetic route fixture"}},
+    {"id":"STAGE_CHAR","label":"Stage II · characterisation","kind":"stage","members":["SPECTRA","COMPOSITION"],"evidence":{"quote":"characterisation contains steps 2a and 2b","locator":"source.md line 13","source":"synthetic route fixture"}},
+    {"id":"STAGE_INT","label":"Stage III · integration and validation","kind":"stage","members":["INTEGRATE","QC","MILESTONE"],"evidence":{"quote":"integration contains steps 3, 4 and 5","locator":"source.md line 13","source":"synthetic route fixture"}}
+  ],
+  "relations": [
+    {"id":"s1a","from":"PREP","to":"SPECTRA","type":"precedes","direction":"A_to_B","evidence":{"quote":"step 2a acquires spectra from the labelled sample","locator":"source.md line 7","source":"synthetic route fixture"}},
+    {"id":"s1b","from":"PREP","to":"COMPOSITION","type":"precedes","direction":"A_to_B","label":"parallel","evidence":{"quote":"step 2b measures the composition of the same labelled sample","locator":"source.md line 8","source":"synthetic route fixture"}},
+    {"id":"s2a","from":"SPECTRA","to":"INTEGRATE","type":"precedes","direction":"A_to_B","evidence":{"quote":"Step 3 integrates the spectra from step 2a","locator":"source.md line 9","source":"synthetic route fixture"}},
+    {"id":"s2b","from":"COMPOSITION","to":"INTEGRATE","type":"precedes","direction":"A_to_B","evidence":{"quote":"Step 3 integrates the spectra from step 2a and the composition data from step 2b","locator":"source.md line 9","source":"synthetic route fixture"}},
+    {"id":"s3","from":"INTEGRATE","to":"QC","type":"precedes","direction":"A_to_B","evidence":{"quote":"Step 4 applies a quality-control decision to the integrated result","locator":"source.md line 10","source":"synthetic route fixture"}},
+    {"id":"s4fail","from":"QC","to":"PREP","type":"recycle","direction":"A_to_B","label":"fail · repeat preparation","evidence":{"quote":"If quality control fails at step 4, the sample returns for another preparation cycle at step 1","locator":"source.md line 11","source":"synthetic route fixture"}},
+    {"id":"s4pass","from":"QC","to":"MILESTONE","type":"precedes","direction":"A_to_B","label":"pass","evidence":{"quote":"If quality control passes at step 4, step 5 records the validated method as the final milestone","locator":"source.md line 12","source":"synthetic route fixture"}}
+  ]
+}
