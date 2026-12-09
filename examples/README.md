@@ -2,7 +2,9 @@
 
 这两个夹具由本项目为测试接口编写，**不是组织方提供的固定案例、不是真实实验方案、
 也不能作为工艺条件引用**。`source.md` 明示其合成属性；模型 `evidence.source`
-均为相应的 synthetic fixture，不引用外部文献。
+均为相应的 synthetic fixture，不引用外部文献。每个夹具提供 `source.md`（输入）、
+`model.json`（结构化主源）、`figure.svg`（真实可编辑的示意输出）和 `verify.json`
+（独立回读记录）。SVG 与验证记录仅对应本合成输入，不是官方案例结果。
 
 ## `apparatus-loop/`
 

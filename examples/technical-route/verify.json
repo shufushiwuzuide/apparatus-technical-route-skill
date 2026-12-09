@@ -1,0 +1,391 @@
+{
+  "status": "pass",
+  "model_entities": 6,
+  "model_relations": 7,
+  "svg_nodes": 6,
+  "svg_edges": 7,
+  "svg_groups": 3,
+  "fail_count": 0,
+  "warn_count": 0,
+  "checks": [
+    {
+      "check": "structure",
+      "target": "svg",
+      "status": "pass",
+      "detail": "generator comment present"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "PREP",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "PREP",
+      "status": "pass",
+      "detail": "entity kind='process', expected 'process'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "PREP",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 1"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "SPECTRA",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "SPECTRA",
+      "status": "pass",
+      "detail": "entity kind='process', expected 'process'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "SPECTRA",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 2a"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "COMPOSITION",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "COMPOSITION",
+      "status": "pass",
+      "detail": "entity kind='process', expected 'process'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "COMPOSITION",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 2b"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "INTEGRATE",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "INTEGRATE",
+      "status": "pass",
+      "detail": "entity kind='process', expected 'process'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "INTEGRATE",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 3"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "QC",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "QC",
+      "status": "pass",
+      "detail": "entity kind='decision', expected 'decision'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "QC",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 4"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "MILESTONE",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "MILESTONE",
+      "status": "pass",
+      "detail": "entity kind='milestone', expected 'milestone'"
+    },
+    {
+      "check": "step_numbering",
+      "target": "MILESTONE",
+      "status": "pass",
+      "detail": "visible step and data-step must both be 5"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s1a",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s1b",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s2a",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s2b",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s3",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s4fail",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "s4pass",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s1a",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s1a",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s1b",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s1b",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s2a",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s2a",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s2b",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s2b",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s3",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s3",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s4fail",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'recycle' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s4fail",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for recycle"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "s4pass",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'precedes' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "s4pass",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for precedes"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s1a",
+      "status": "pass",
+      "detail": "arrow tip is on the 'SPECTRA' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s1b",
+      "status": "pass",
+      "detail": "arrow tip is on the 'COMPOSITION' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s2a",
+      "status": "pass",
+      "detail": "arrow tip is on the 'INTEGRATE' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s2b",
+      "status": "pass",
+      "detail": "arrow tip is on the 'INTEGRATE' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s3",
+      "status": "pass",
+      "detail": "arrow tip is on the 'QC' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s4fail",
+      "status": "pass",
+      "detail": "arrow tip is on the 'PREP' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "s4pass",
+      "status": "pass",
+      "detail": "arrow tip is on the 'MILESTONE' side (semantic target)"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_PREP/PREP",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_CHAR/SPECTRA",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_CHAR/COMPOSITION",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_INT/INTEGRATE",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_INT/QC",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "STAGE_INT/MILESTONE",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "text_fit",
+      "target": "PREP",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "SPECTRA",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "COMPOSITION",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "INTEGRATE",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "QC",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "MILESTONE",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "layout_overlap",
+      "target": "nodes+groups",
+      "status": "pass",
+      "detail": "no node/node or ambiguous group/group overlaps"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "contains",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "precedes",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "recycle",
+      "status": "pass",
+      "detail": "legend item present"
+    }
+  ],
+  "verified_at": "2026-12-09T13:05:11+08:00"
+}

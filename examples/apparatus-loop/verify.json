@@ -1,0 +1,571 @@
+{
+  "status": "pass",
+  "model_entities": 10,
+  "model_relations": 11,
+  "svg_nodes": 10,
+  "svg_edges": 11,
+  "svg_groups": 1,
+  "fail_count": 0,
+  "warn_count": 0,
+  "checks": [
+    {
+      "check": "structure",
+      "target": "svg",
+      "status": "pass",
+      "detail": "generator comment present"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "FT101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "FT101",
+      "status": "pass",
+      "detail": "entity kind='component', expected 'component'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "P101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "P101",
+      "status": "pass",
+      "detail": "entity kind='component', expected 'component'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "SU101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "SU101",
+      "status": "pass",
+      "detail": "entity kind='utility', expected 'utility'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "E101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "E101",
+      "status": "pass",
+      "detail": "entity kind='component', expected 'component'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "R101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "R101",
+      "status": "pass",
+      "detail": "entity kind='component', expected 'component'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "V102",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "V102",
+      "status": "pass",
+      "detail": "entity kind='component', expected 'component'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "PT102",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "PT102",
+      "status": "pass",
+      "detail": "entity kind='output', expected 'output'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "WO102",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "WO102",
+      "status": "pass",
+      "detail": "entity kind='waste', expected 'waste'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "TT101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "TT101",
+      "status": "pass",
+      "detail": "entity kind='sensor', expected 'sensor'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "TIC101",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "TIC101",
+      "status": "pass",
+      "detail": "entity kind='controller', expected 'controller'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f1",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f1/from_port",
+      "status": "pass",
+      "detail": "SVG from_port='outlet', expected 'outlet'"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f1/to_port",
+      "status": "pass",
+      "detail": "SVG to_port='suction', expected 'suction'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f2",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f2/value_label",
+      "status": "pass",
+      "detail": "SVG value_label='2.5 L/min', expected '2.5 L/min'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "e1",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f3",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f3/value_label",
+      "status": "pass",
+      "detail": "SVG value_label='80 °C', expected '80 °C'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f4",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f4/from_port",
+      "status": "pass",
+      "detail": "SVG from_port='outlet', expected 'outlet'"
+    },
+    {
+      "check": "interface_and_value",
+      "target": "f4/to_port",
+      "status": "pass",
+      "detail": "SVG to_port='inlet', expected 'inlet'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f5",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f6",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "f7",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "i1",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "i2",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "i3",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f1",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'material_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f1",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for material_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f2",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'material_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f2",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for material_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "e1",
+      "status": "pass",
+      "detail": "end marker mk-arrow-energy matches type 'energy_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "e1",
+      "status": "pass",
+      "detail": "stroke=#D97706, expected #D97706 for energy_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f3",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'material_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f3",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for material_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f4",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'material_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f4",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for material_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f5",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'material_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f5",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for material_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f6",
+      "status": "pass",
+      "detail": "end marker mk-arrow-waste matches type 'waste_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f6",
+      "status": "pass",
+      "detail": "stroke=#6B7280, expected #6B7280 for waste_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "f7",
+      "status": "pass",
+      "detail": "end marker mk-arrow-material matches type 'recycle' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "f7",
+      "status": "pass",
+      "detail": "stroke=#2563EB, expected #2563EB for recycle"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "i1",
+      "status": "pass",
+      "detail": "end marker mk-arrow-information matches type 'measures' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "i1",
+      "status": "pass",
+      "detail": "stroke=#7C3AED, expected #7C3AED for measures"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "i2",
+      "status": "pass",
+      "detail": "end marker mk-arrow-information matches type 'information_flow' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "i2",
+      "status": "pass",
+      "detail": "stroke=#7C3AED, expected #7C3AED for information_flow"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "i3",
+      "status": "pass",
+      "detail": "end marker mk-arrow-information matches type 'controls' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "i3",
+      "status": "pass",
+      "detail": "stroke=#7C3AED, expected #7C3AED for controls"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f1",
+      "status": "pass",
+      "detail": "arrow tip is on the 'P101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f2",
+      "status": "pass",
+      "detail": "arrow tip is on the 'E101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "e1",
+      "status": "pass",
+      "detail": "arrow tip is on the 'E101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f3",
+      "status": "pass",
+      "detail": "arrow tip is on the 'R101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f4",
+      "status": "pass",
+      "detail": "arrow tip is on the 'V102' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f5",
+      "status": "pass",
+      "detail": "arrow tip is on the 'PT102' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f6",
+      "status": "pass",
+      "detail": "arrow tip is on the 'WO102' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "f7",
+      "status": "pass",
+      "detail": "arrow tip is on the 'FT101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "i1",
+      "status": "pass",
+      "detail": "arrow tip is on the 'TT101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "i2",
+      "status": "pass",
+      "detail": "arrow tip is on the 'TIC101' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "i3",
+      "status": "pass",
+      "detail": "arrow tip is on the 'E101' side (semantic target)"
+    },
+    {
+      "check": "containment",
+      "target": "HOT/E101",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "HOT/R101",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "HOT/TT101",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "text_fit",
+      "target": "FT101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "P101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "SU101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "E101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "R101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "V102",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "PT102",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "WO102",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "TT101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "TIC101",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "layout_overlap",
+      "target": "nodes+groups",
+      "status": "pass",
+      "detail": "no node/node or ambiguous group/group overlaps"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "contains",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "controls",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "energy_flow",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "information_flow",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "material_flow",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "measures",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "recycle",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "waste_flow",
+      "status": "pass",
+      "detail": "legend item present"
+    }
+  ],
+  "verified_at": "2026-12-09T13:05:10+08:00"
+}
