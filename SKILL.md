@@ -23,8 +23,10 @@ export MPLCONFIGDIR=/app/work/.mpl     # 本地使用时任选可写目录
 
 ## 不可违反的来源规则
 
-1. **先读材料，后建模**。每条关系必须有支持该语义的原文 `evidence.quote` 和
-   `locator`。不确定的接口、流向、顺序或终止条件列入 `uncertainties`，不自动补齐。
+1. **先读材料，后建模**。每条关系都要能定位到原文：`evidence.locator` + `source` 是
+   最低要求，能给出原文逐字 `quote` 更好；三者至少填其一（`model_check` 对全缺才警告，
+   不再因没有逐字引文而拒绝渲染）。不确定的接口、流向、顺序或终止条件列入
+   `uncertainties`，不自动补齐。正确性由评审对照材料判断，不要为了凑引文漏画已证实的连接。
 2. **方向编码语句语义，而不是画面朝向**。`from` 是来源/上游，`to` 是目标/下游。
    渲染后再检查箭头尖端确实落在语义目标一侧。
 3. **物料、能量和信息分开**。默认蓝色实线=物料/样品，橙色实线=能量/公用工程，
@@ -33,8 +35,9 @@ export MPLCONFIGDIR=/app/work/.mpl     # 本地使用时任选可写目录
    两端并记录缺失，不能捏造另一端。`connects` 只表示已证实的物理连接，不暗示流向。
 5. **步骤不自行编号**。保留材料编号 `1, 2a, 2b, ...`，同号并行分支用不同后缀。
    主序列 `precedes` 的步骤必须递增，重复返工用 `recycle` 并保留失败条件。
-6. **数值缺源不显示**。运行条件或测量值放在 `value_label`，必须另有
-   `data_evidence.quote`；不得把设备位号中的数字当成工作参数。缺失不是零。
+6. **数值缺源不显示**。运行条件或测量值放在 `value_label`，须另有
+   `data_evidence`（quote/locator/source 至少其一）；不得把设备位号中的数字当成工作参数。
+   缺失不是零。
 7. **构型与操作的区分**。`component`/`stage` 只表达材料明确给出的部件/阶段；
    不把“瓶、装置、路线”等类别标签推断成实际连接关系。若题目含生物机制来源（如 figure03），
    仍按该来源的实体与相互作用表达，不强套实验装置类别：实体用生物 `kind`
@@ -79,8 +82,9 @@ python "$SKILL/scripts/parse_sources.py" \
 
 解析器只建立 sha256、页码/行号与提取结果清单；Agent 仍须阅读正文、方法段、装置说明、
 图题和标注，建立“实体—接口—连接/流向—步骤—条件—阶段”的提取表。任何图中的数值
-均回到原始数据/文本，不从别人的图反推精确值。分析绘图不是本 Skill 主任务：若明确要求
-统计图，优先用随案源数据和可复现的绘图脚本，保留列名、单位、映射和数据范围。
+均回到原始数据/文本，不从别人的图反推精确值。任务要求**数据图表**时，用顶层
+`chart_type`（bar/line/scatter）与 `data_encoding`（每系列 `points`/`x_labels`/`evidence`）
+填进模型，逐字保留精度并绑定来源；本 Skill 只画给定数据，不做拟合或统计。
 
 详细边界见 [references/scenario-playbooks.md](references/scenario-playbooks.md) 与
 [references/model-schema.md](references/model-schema.md)。
@@ -97,7 +101,9 @@ sample/other)/`step`/`lane`/`evidence`；每条关系 `from`/`to`/`type`/`direct
 `direct`/`from_port`/`to_port`/`value_label`/`evidence`(+`data_evidence` 当有数值时)；每个组
 `label`/`kind`(zone/stage/apparatus/subunit)/`members`/`evidence`，技术路线的**阶段**还要填
 `goal`/`method`/`inputs`/`outputs`（阶段目标、方法手段、输入、输出，缺来源留空不补造）；装置复杂
-区域用顶层 `insets[]` 填 `id`/`label`/`focus`(要放大的实体)/`evidence` 表示**局部放大**。不要从零
+区域用顶层 `insets[]` 填 `id`/`label`/`focus`(要放大的实体)/`evidence` 表示**局部放大**。任务要求
+**数据图表**时再填 `chart_type`(bar/line/scatter) 与 `data_encoding[]`（每系列 `series`/`points`/
+`x_labels`/`evidence`，点值逐字来自材料，`x_axis_label`/`y_axis_label` 可选）；不要从零
 手写，直接在骨架里改，能显著减少漏填字段。详见 [references/model-schema.md](references/model-schema.md)
 与 [references/symbol-conventions.md](references/symbol-conventions.md)。最小装置片段：
 
@@ -127,22 +133,26 @@ python "$SKILL/scripts/model_check.py" /app/work/model.json --out /app/work/mode
 ```
 
 无 error 才进入渲染。`dangling_endpoint`、`incomplete_port_pair`、
-`step_order_inversion`、`duplicate_step_number`、`value_label_no_evidence` 均须解决。
+`step_order_inversion`、`duplicate_step_number` 是 error，必须解决；缺来源证据
+（`*_no_evidence`）只是 warning，补 quote/locator/source 即可，不阻塞渲染。
 未知流向设 `direction: "unknown"` 且线型虚线+`?`；不能合理猜测。
 冲突原文并列记录，不合成为一条边。需要拆分或合并的多个真实部件保留各自 id，
 不因为同名“反应器/样本”误合并。
 
-### 4. 渲染真实分层 SVG
+### 4. 渲染真实分层 SVG，并一次导出 PNG/PDF/PPTX
 
 ```bash
 python "$SKILL/scripts/make_schematic.py" /app/work/model.json \
-  -o /app/output/figure.svg --report /app/work/render.json
+  -o /app/output/figure.svg --export --pptx --dpi 300 --report /app/work/render.json
 ```
 
-几何本身由模型计算；不要在脚本外手工写一张无法复跑的 SVG。节点、边、组和图例
-为独立 SVG 组，携带 `data-entity-id`、`data-relation-id`、`data-from`、`data-to`、
-`data-from-port`/`data-to-port`、`data-step`、流类型和来源属性。
-SVG 使用矢量文本，字体族可编辑。长回流/控制线绕走中间节点；
+`--export` 在同一次运行里用真实后端导出 PNG（300 dpi）与 PDF；`--pptx` 追加可编辑
+PPTX 镜像（python-pptx 可用时）。模型含 `chart_type`+`data_encoding` 时，同一条命令
+走数据图表路径，直接产出可编辑 SVG、PNG 和矢量 PDF。几何与图表均由模型计算；不要在
+脚本外手工写一张无法复跑的 SVG。节点、边、组和图例为独立 SVG 组，携带 `data-entity-id`、
+`data-relation-id`、`data-from`、`data-to`、`data-from_port`/`data-to_port`、`data-step`、
+流类型和来源属性；完整 model 同时嵌入 `<metadata id="model-embed">`，使 SVG 自包含、
+可据此复跑。SVG 使用矢量文本，字体族可编辑。长回流/控制线绕走中间节点；
 框、箭头和流颜色共享同一符号定义。
 
 ### 5. 回读 SVG 并实际目检
@@ -154,8 +164,9 @@ python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure.sv
 
 验证器重新解析磁盘上的 SVG，逐项比对：实体/关系覆盖；from/to 和端标；
 箭头尖端相对两个节点的几何距离；实线/虚线；流颜色；图例种类；组框成员/非成员；
-步骤数据显示；接口与值字段；文字适配和重叠。**验证器不是新材料事实的裁判**：
-仍要逐条拿模型回原文检查，并实际打开导出图确认可读性。
+步骤数据显示；接口与值字段；文字适配和重叠；以及 `<metadata id="model-embed">` 里的
+完整模型是否与源模型一致（复跑闭环）。图表路径则核对可编辑 `<text>` 与嵌入模型。
+**验证器不是新材料事实的裁判**：仍要逐条拿模型回原文检查，并实际打开导出图确认可读性。
 
 - 图例和视觉线型不对应：更新模型类型，不能只换文字。
 - 有箭头但反向：检查 `from/to` 和 `direction`，不要靠换图例子掩饰。
@@ -163,7 +174,10 @@ python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure.sv
 - 太挤、长回流穿过节点：调整画布/泳道后重新生成并回读。
 - 任何 fail：解决后重跑。warn 必须有解释、人工影响判断或修复。
 
-### 6. 用真实后端导出 PNG/PDF
+### 6. 导出检查（已有图最小修改时单独调用）
+
+生成路径里导出已在第 4 步的 `--export` 完成。仅当对**既有 SVG** 做最小就地编辑后需要
+单独重导出时，才独立调用：
 
 ```bash
 python "$SKILL/scripts/export_svg.py" /app/output/figure.svg \
