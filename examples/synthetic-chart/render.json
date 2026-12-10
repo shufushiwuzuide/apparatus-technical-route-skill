@@ -1,0 +1,17 @@
+{
+  "status": "ok",
+  "generator": "apparatus-technical-route make_schematic 1.0",
+  "chart_type": "bar",
+  "svg": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\synthetic-chart\\figure.svg",
+  "canvas": {
+    "status": "ok",
+    "chart_type": "bar",
+    "series": 1,
+    "width": 6.5,
+    "height": 4.5,
+    "svg": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\synthetic-chart\\figure.svg",
+    "png": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\synthetic-chart\\figure_300dpi.png",
+    "pdf": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\synthetic-chart\\figure.pdf"
+  },
+  "warnings": []
+}
