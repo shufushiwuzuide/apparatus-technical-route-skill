@@ -1,0 +1,12 @@
+{
+  "status": "ok",
+  "generator": "apparatus-technical-route make_schematic 1.0",
+  "svg": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\biological-pathway\\figure.svg",
+  "canvas": {
+    "width": 980.0,
+    "height": 769.605,
+    "nodes": 5,
+    "edges_drawn": 4
+  },
+  "warnings": []
+}
