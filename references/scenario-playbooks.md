@@ -38,15 +38,19 @@
 - 质控判据没有阈值就不造阈值；返工终点按原文保留。
 - 目标没有实际验证里程碑时，不添加“已验证”“实现产业化”等结果陈述。
 
-## D. 数据驱动图或图中图
+## D. 数据驱动图或图中图（chart）
 
 **正式请求的 chart 必须直接使用真实随案数据**；保留源文件 hash、工作表/列名、单位、
 过滤、转换和缺失值处理。不得把装置示意上的位号如 `80C` 自动取为统计值，也不得从
 低分辨率像素恢复精确数据。
 
-流程模型不是通用 charting 工具。若需真实数值图，创建可复查的 CSV/数据选择记录及绘图
-代码（优先实际可用的 Python/Matplotlib），生成真实 SVG/PNG/PDF 和数值-图形核验。
-若无法取得源数据，说明 chart 部分缺失，仍先交付可完成的装置/路线部分。
+chart 走模型顶层 `chart_type`（bar/line/scatter）+ `data_encoding[]`（每系列
+`series`/`points`/`x_labels`/`evidence`）：点值逐字保留精度，`evidence` 至少给出
+quote/locator/source 之一（能逐字时优先 quote），`x_axis_label`/`y_axis_label` 可选。
+`make_schematic.py` 用 matplotlib
+一次产出可编辑 SVG（`<text>` 可改）、PNG（300 dpi）和矢量 PDF，并把完整 model 嵌入
+`<metadata id="model-embed">`。本 Skill 只画给定数据，不做数值拟合或统计。若无法取得
+源数据，说明 chart 部分缺失，仍先交付可完成的装置/路线部分，并诚实标注 partial。
 
 ## E. 源文件编辑
 
