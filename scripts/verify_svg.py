@@ -232,6 +232,29 @@ def verify(model: dict, symbols: dict, svg_path: str) -> dict:
     row("structure", "svg", "pass" if gen_ok else "warn",
         "generator comment present" if gen_ok else
         "no generator comment (SVG may not come from make_schematic)")
+    # the SVG must carry the full model so it can be re-run from this one file
+    meta_el = None
+    for m in idx.root.iter():
+        if isinstance(getattr(m, "tag", None), str) and local(m) == "metadata" \
+                and m.get("id") == "model-embed":
+            meta_el = m
+            break
+    if meta_el is None:
+        row("model_embed", "metadata", "fail",
+            "no <metadata id='model-embed'> in the SVG")
+    else:
+        try:
+            embedded = json.loads(meta_el.text or "")
+            same = (embedded.get("entities") == model.get("entities")
+                    and embedded.get("relations") == model.get("relations")
+                    and embedded.get("chart_type") == model.get("chart_type")
+                    and embedded.get("data_encoding") == model.get("data_encoding"))
+            row("model_embed", "metadata", "pass" if same else "fail",
+                "embedded model matches source model" if same else
+                "embedded model does not match the source model")
+        except (json.JSONDecodeError, AttributeError):
+            row("model_embed", "metadata", "fail",
+                "model-embed metadata is not valid JSON")
     for eid, n in idx.nodes.items():
         r = n["rect"]
         if r and (r[0] < -TOL or r[1] < -TOL
@@ -239,6 +262,29 @@ def verify(model: dict, symbols: dict, svg_path: str) -> dict:
             row("structure", eid, "fail",
                 f"node box ({r[0]:.1f},{r[1]:.1f},{r[2]:.1f},{r[3]:.1f}) "
                 f"falls outside the canvas ({vb_w:.0f}x{vb_h:.0f})")
+
+    # chart SVGs (matplotlib) have no node/edge/group layers; verify editable
+    # text and return - the data points themselves are checked via model_embed.
+    if model.get("chart_type"):
+        texts = [t for t in idx.root.iter()
+                 if isinstance(getattr(t, "tag", None), str) and local(t) == "text"]
+        if texts:
+            row("chart_editable_text", "svg", "pass",
+                f"{len(texts)} editable <text> elements present")
+        else:
+            row("chart_editable_text", "svg", "fail",
+                "no editable text in the chart SVG")
+        fails = [r for r in rows if r["status"] == "fail"]
+        warns = [r for r in rows if r["status"] == "warn"]
+        return {
+            "status": "fail" if fails else "pass",
+            "chart_type": model.get("chart_type"),
+            "series": len(model.get("data_encoding", [])),
+            "fail_count": len(fails),
+            "warn_count": len(warns),
+            "checks": rows,
+            "verified_at": now_iso(),
+        }
 
     # ------------------------------------------------------ entity coverage
     for e in model["entities"]:
