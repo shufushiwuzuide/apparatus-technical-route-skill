@@ -1,0 +1,10 @@
+{
+  "error_count": 0,
+  "warn_count": 0,
+  "findings": [],
+  "status": "ok",
+  "model": "C:\\Users\\z3301\\.bohrium\\desktop\\prod\\sessions\\00dd35d5-28ab-4ae7-86ff-4f5f0d1caafc\\apparatus-figure\\examples\\biological-pathway\\model.json",
+  "entities": 5,
+  "relations": 4,
+  "groups": 4
+}
