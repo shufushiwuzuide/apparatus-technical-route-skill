@@ -1,0 +1,28 @@
+{
+  "status": "pass",
+  "chart_type": "bar",
+  "series": 1,
+  "fail_count": 0,
+  "warn_count": 0,
+  "checks": [
+    {
+      "check": "structure",
+      "target": "svg",
+      "status": "pass",
+      "detail": "generator comment present"
+    },
+    {
+      "check": "model_embed",
+      "target": "metadata",
+      "status": "pass",
+      "detail": "embedded model matches source model"
+    },
+    {
+      "check": "chart_editable_text",
+      "target": "svg",
+      "status": "pass",
+      "detail": "18 editable <text> elements present"
+    }
+  ],
+  "verified_at": "2026-12-10T22:43:05+08:00"
+}
