@@ -55,8 +55,10 @@ def main():
                             "error": r.stderr[-400:]})
             continue
 
+        # --export produces PNG/PDF in the same run (chart models render PNG/PDF
+        # natively via matplotlib; schematic models invoke the export chain).
         r = run([sys.executable, os.path.join(HERE, "make_schematic.py"),
-                 m, "-o", svg])
+                 m, "-o", svg, "--export"])
         steps["make_schematic"] = r.returncode
         if r.returncode != 0:
             results.append({"case": case, "steps": steps, "status": "FAIL",
@@ -71,13 +73,15 @@ def main():
             vrep = json.load(open(vpath, encoding="utf-8"))
             steps["verify_fails"] = vrep.get("fail_count", 0)
 
-        r = run([sys.executable, os.path.join(HERE, "export_svg.py"),
-                 svg, "-o", os.path.join(wd, "out"), "--pdf"])
-        steps["export"] = r.returncode
+        png = os.path.splitext(svg)[0] + "_300dpi.png"
+        pdf = os.path.splitext(svg)[0] + ".pdf"
+        steps["png"] = 1 if os.path.isfile(png) else 0
+        steps["pdf"] = 1 if os.path.isfile(pdf) else 0
 
         ok = (all(steps.get(k, 0) == 0 for k in
-                  ("model_check", "make_schematic", "verify", "export"))
-              and steps.get("verify_fails", 0) == 0)
+                  ("model_check", "make_schematic", "verify"))
+              and steps.get("verify_fails", 0) == 0
+              and steps.get("png") == 1 and steps.get("pdf") == 1)
         results.append({"case": case, "steps": steps,
                         "status": "OK" if ok else "FAIL"})
 
