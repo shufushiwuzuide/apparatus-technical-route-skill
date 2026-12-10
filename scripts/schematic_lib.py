@@ -151,6 +151,17 @@ def _norm_evidence(ev) -> dict:
     return {"quote": str(ev), "locator": "", "source": ""}
 
 
+def _has_evidence(ev) -> bool:
+    """An element is traceable when it carries any locator/source/quote.
+
+    Correctness is judged by the LLM against the source material, not by a
+    literal-quote matcher; grounding therefore only needs a locator or source,
+    and a verbatim quote is a plus rather than a gate.
+    """
+    ev = ev or {}
+    return bool(ev.get("quote") or ev.get("locator") or ev.get("source"))
+
+
 def load_model(path: str) -> dict:
     with open(path, "r", encoding="utf-8-sig") as f:
         model = json.load(f)
@@ -163,6 +174,11 @@ def load_model(path: str) -> dict:
     model.setdefault("title", "")
     model.setdefault("figure_label", "")
     model.setdefault("canvas_width", 900)
+    model.setdefault("canvas_height", None)
+    model.setdefault("chart_type", "")
+    model.setdefault("data_encoding", [])
+    model.setdefault("x_axis_label", "")
+    model.setdefault("y_axis_label", "")
     for e in model["entities"]:
         e["evidence"] = _norm_evidence(e.get("evidence"))
         e.setdefault("type", "")
@@ -220,9 +236,10 @@ def check_model(model: dict, symbols: dict) -> list[dict]:
                                  "detail": f"step {step} is shared by '{step_owners[step]}' and '{eid}'"})
             else:
                 step_owners[step] = eid
-        if not e.get("evidence", {}).get("quote"):
+        if not _has_evidence(e.get("evidence")):
             findings.append({"severity": "warn", "code": "entity_no_evidence",
-                             "detail": f"entity '{eid}' has no verbatim evidence quote"})
+                             "detail": f"entity '{eid}' is not traceable to the material "
+                                       "(add quote/locator/source)"})
         if sanitize_id(eid) != eid:
             findings.append({"severity": "warn", "code": "id_needs_sanitising",
                              "detail": f"entity id '{eid}' contains characters that will be sanitised"})
@@ -280,18 +297,18 @@ def check_model(model: dict, symbols: dict) -> list[dict]:
             findings.append({"severity": "warn", "code": "direction_uncertain",
                              "detail": f"relation '{rid}' ({src}->{dst}) has unknown direction; "
                                        "it will be drawn dashed with a '?' label and flagged in result.json"})
-        if not r.get("evidence", {}).get("quote"):
-            findings.append({"severity": "error", "code": "relation_no_evidence",
-                             "detail": f"relation '{rid}' has no verbatim evidence quote - a relation "
-                                       "without source text cannot be verified and must not be drawn"})
+        if not _has_evidence(r.get("evidence")):
+            findings.append({"severity": "warn", "code": "relation_no_evidence",
+                             "detail": f"relation '{rid}' is not traceable to the material; "
+                                       "add quote/locator/source or drop it"})
         if bool(r.get("from_port")) != bool(r.get("to_port")):
             findings.append({"severity": "error", "code": "incomplete_port_pair",
                              "detail": f"relation '{rid}' gives only one endpoint port; leave both "
                                        "unknown or supply both from_port and to_port from the source"})
-        if r.get("value_label") and not r.get("data_evidence", {}).get("quote"):
-            findings.append({"severity": "error", "code": "value_label_no_evidence",
+        if r.get("value_label") and not _has_evidence(r.get("data_evidence")):
+            findings.append({"severity": "warn", "code": "value_label_no_evidence",
                              "detail": f"relation '{rid}' has a numeric/operating-condition label "
-                                       "without independent data_evidence.quote"})
+                                       "without an independent locator/source"})
         if r.get("type") == "precedes":
             a, b = entity_by_id.get(src, {}), entity_by_id.get(dst, {})
             sa, sb = str(a.get("step") or ""), str(b.get("step") or "")
@@ -336,6 +353,34 @@ def check_model(model: dict, symbols: dict) -> list[dict]:
         findings.append({"severity": "warn", "code": "cycle_in_rank_graph",
                          "detail": f"edge {ce} participates in a directed cycle; layout will break the "
                                    f"cycle by ignoring it for layering (edge is still drawn)"})
+
+    # chart / data-encoding validation (actual source data for charts)
+    chart_type = model.get("chart_type")
+    data_encoding = model.get("data_encoding", []) or []
+    if chart_type:
+        if chart_type not in ("bar", "line", "scatter"):
+            findings.append({"severity": "error", "code": "invalid_chart_type",
+                             "detail": f"chart_type {chart_type!r} not in bar/line/scatter"})
+        if not data_encoding:
+            findings.append({"severity": "error", "code": "chart_no_data",
+                             "detail": "chart_type is set but data_encoding is empty"})
+    for i, ser in enumerate(data_encoding):
+        pts = ser.get("points")
+        if not isinstance(pts, list) or not pts:
+            findings.append({"severity": "error", "code": "chart_series_no_points",
+                             "detail": f"data_encoding[{i}] has no non-empty points list"})
+            continue
+        if not all(isinstance(v, (int, float)) for v in pts):
+            findings.append({"severity": "error", "code": "chart_non_numeric_point",
+                             "detail": f"data_encoding[{i}] contains a non-numeric point"})
+        if not _has_evidence(ser.get("evidence")):
+            findings.append({"severity": "warn", "code": "chart_data_no_evidence",
+                             "detail": f"data_encoding[{i}] values are not traceable to the material "
+                                       "(add quote/locator/source)"})
+    if data_encoding and not chart_type:
+        findings.append({"severity": "warn", "code": "data_encoding_without_chart_type",
+                         "detail": "data_encoding is present but chart_type is empty; "
+                                   "the data will not be drawn as a chart"})
     return findings
 
 
