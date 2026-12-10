@@ -72,6 +72,40 @@ def rect_of(el) -> tuple | None:
         return None
 
 
+def shape_box(el) -> tuple | None:
+    """Bounding box of a node body element (rect/ellipse/circle/polygon).
+
+    Biological entity kinds render as ellipse (gene), circle (small_molecule),
+    hexagon polygon (complex); apparatus kinds stay rect. Reading them all back
+    keeps verify_svg from failing biological figure03 models.
+    """
+    t = local(el)
+    try:
+        if t == "rect":
+            return rect_of(el)
+        if t == "ellipse":
+            cx, cy = float(el.get("cx")), float(el.get("cy"))
+            rx, ry = float(el.get("rx")), float(el.get("ry"))
+            return (cx - rx, cy - ry, 2 * rx, 2 * ry)
+        if t == "circle":
+            cx, cy = float(el.get("cx")), float(el.get("cy"))
+            r = float(el.get("r"))
+            return (cx - r, cy - r, 2 * r, 2 * r)
+        if t == "polygon":
+            pts = []
+            for tok in (el.get("points") or "").split():
+                x, y = tok.split(",")
+                pts.append((float(x), float(y)))
+            if not pts:
+                return None
+            xs = [p[0] for p in pts]
+            ys = [p[1] for p in pts]
+            return (min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys))
+    except (TypeError, ValueError):
+        return None
+    return None
+
+
 def center(box):
     return (box[0] + box[2] / 2.0, box[1] + box[3] / 2.0)
 
@@ -106,10 +140,11 @@ class SVGIndex:
                 continue
             gid = el.get("id") or ""
             if gid.startswith("node-"):
-                rects = children(el, "rect")
+                bodies = [c for c in el if local(c) in
+                          ("rect", "ellipse", "circle", "polygon")]
                 texts = children(el, "text")
                 self.nodes[el.get("data-entity-id") or gid[5:]] = {
-                    "el": el, "rect": rect_of(rects[0]) if rects else None,
+                    "el": el, "rect": shape_box(bodies[0]) if bodies else None,
                     "label": el.get("data-label") or "",
                     "kind": el.get("data-kind"),
                     "step": el.get("data-step") or "",
