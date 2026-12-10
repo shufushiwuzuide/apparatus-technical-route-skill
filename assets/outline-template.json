@@ -23,7 +23,15 @@
     {"id": "z1", "label": "", "focus": ["e1"], "scale": null,
      "evidence": {"quote": "", "locator": "", "source": ""}}
   ],
+  "chart_type": null,
+  "data_encoding": [
+    {"series": "", "points": [], "x_labels": [],
+     "evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
+  "x_axis_label": "",
+  "y_axis_label": "",
   "canvas_width": null,
+  "canvas_height": null,
   "physical_width_mm": null,
   "legend_extra": [],
   "uncertainties": []
