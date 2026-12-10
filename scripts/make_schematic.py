@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import os
 import sys
 from xml.sax.saxutils import escape, quoteattr
@@ -79,6 +80,51 @@ def classify_color(etype: str, symbols: dict) -> str:
         return palette[0]
     idx = sum(ord(c) for c in etype) % len(palette)
     return palette[idx]
+
+
+def shape_for(kind: str) -> str:
+    """Distinct glyph per entity kind; biological figure03 kinds get biological shapes."""
+    return {
+        "gene": "ellipse", "small_molecule": "circle", "complex": "hexagon",
+        "cell": "big_roundrect", "family": "dashed_roundrect",
+        "compartment": "band", "receptor": "membrane",
+    }.get(kind, "roundrect")
+
+
+def node_shape_svg(n, symbols: dict) -> str:
+    """Return the SVG element(s) that draw node `n`'s body."""
+    x, y, w, h = n.x, n.y, n.w, n.h
+    cx, cy = n.cx, n.cy
+    stroke = symbols["node_stroke"]
+    shape = shape_for(n.kind)
+    if shape == "ellipse":
+        return (f'<ellipse cx="{fmt_float(cx)}" cy="{fmt_float(cy)}" '
+                f'rx="{fmt_float(w / 2)}" ry="{fmt_float(h / 2)}" fill="{n.color}" '
+                f'stroke="{stroke}" stroke-width="1.4"/>')
+    if shape == "circle":
+        r = max(w, h) / 2
+        return (f'<circle cx="{fmt_float(cx)}" cy="{fmt_float(cy)}" r="{fmt_float(r)}" '
+                f'fill="{n.color}" stroke="{stroke}" stroke-width="1.4"/>')
+    if shape == "hexagon":
+        pts = []
+        for i in range(6):
+            ang = 3.141592653589793 * i / 3.0
+            px = cx + (w / 2) * 1.04 * math.cos(ang)
+            py = cy + (h / 2) * 1.04 * math.sin(ang)
+            pts.append(f"{fmt_float(px)},{fmt_float(py)}")
+        return (f'<polygon points="{" ".join(pts)}" fill="{n.color}" '
+                f'stroke="{stroke}" stroke-width="1.4"/>')
+    if shape == "dashed_roundrect":
+        return (f'<rect x="{fmt_float(x)}" y="{fmt_float(y)}" width="{fmt_float(w)}" '
+                f'height="{fmt_float(h)}" rx="8" fill="{n.color}" '
+                f'stroke="{stroke}" stroke-width="1.2" stroke-dasharray="6 4"/>')
+    if shape == "membrane":
+        return (f'<rect x="{fmt_float(x)}" y="{fmt_float(y)}" width="{fmt_float(w)}" '
+                f'height="{fmt_float(h)}" rx="8" fill="{n.color}" '
+                f'stroke="{stroke}" stroke-width="1.4"/>')
+    return (f'<rect x="{fmt_float(x)}" y="{fmt_float(y)}" width="{fmt_float(w)}" '
+            f'height="{fmt_float(h)}" rx="8" fill="{n.color}" '
+            f'stroke="{stroke}" stroke-width="1.4"/>')
 
 
 # ------------------------------------------------------------------ ranking
@@ -219,7 +265,82 @@ def place(model, nodes, by_rank, warnings):
     return content_w, content_h
 
 
+def place_biological(model, nodes, by_rank, warnings):
+    """Biological layout (figure03): rank on the X axis, compartment band on Y.
+
+    Compartments (extracellular / membrane / cytoplasm / nucleus) are fixed
+    horizontal bands ordered top-to-bottom by their appearance in the model;
+    entities are placed in their compartment's band and flow left-to-right by
+    rank. Feedback edges simply cross bands, which is the standard pathway
+    drawing convention.
+    """
+    comp_groups = [g for g in model["groups"]
+                   if g.get("kind") in ("compartment", "membrane")]
+    band_order = {g["id"]: i for i, g in enumerate(comp_groups)}
+    entity_band: dict[str, str] = {}
+    for g in comp_groups:
+        for m in g.get("members", []):
+            if m in nodes and m not in entity_band:
+                entity_band[m] = g["id"]
+
+    rank_widths = {}
+    for r, eids in by_rank.items():
+        gaps = sum(NODE_HGAP for _ in eids[1:])
+        rank_widths[r] = sum(nodes[e].w for e in eids) + gaps
+
+    # cumulative left-to-right rank layout (rank 0 leftmost)
+    H_RANK_GAP = 84.0
+    rank_x: dict[int, float] = {}
+    cx = 0.0
+    for r in sorted(by_rank):
+        rank_x[r] = cx
+        cx += rank_widths[r] + H_RANK_GAP
+    content_w = max(0.0, cx - H_RANK_GAP)
+
+    band_h: dict[str, float] = {}
+    for g in comp_groups:
+        mhs = [nodes[m].h for m in g.get("members", []) if m in nodes]
+        band_h[g["id"]] = (max(mhs) + 34.0) if mhs else 44.0
+
+    BAND_GAP = 22.0
+    band_y: dict[str, float] = {}
+    acc = 0.0
+    for g in comp_groups:
+        band_y[g["id"]] = acc
+        acc += band_h[g["id"]] + BAND_GAP
+    # entities outside any compartment fall back to the top band
+    fallback = band_y.get(comp_groups[0]["id"], 0.0) if comp_groups else 0.0
+    fallback_h = band_h.get(comp_groups[0]["id"], 44.0) if comp_groups else 44.0
+
+    for r in sorted(by_rank):
+        x = MARGIN + rank_x[r]
+        for eid in by_rank[r]:
+            n = nodes[eid]
+            gid = entity_band.get(eid)
+            by_ = band_y.get(gid, fallback) if gid else fallback
+            bh = band_h.get(gid, fallback_h) if gid else fallback_h
+            n.x = x
+            n.y = MARGIN + by_ + (bh - n.h) / 2
+            x += n.w + NODE_HGAP
+
+    content_h = MARGIN + acc + MARGIN
+    return content_w, content_h
+
+
 # -------------------------------------------------------------- group boxes
+
+def _meta_line_count(g):
+    n = 0
+    if g.get("goal"):
+        n += 1
+    if g.get("method"):
+        n += 1
+    if g.get("inputs"):
+        n += 1
+    if g.get("outputs"):
+        n += 1
+    return n
+
 
 def build_group_boxes(model, nodes, warnings):
     members_map = {g["id"]: g["members"] for g in model["groups"]}
@@ -256,6 +377,16 @@ def build_group_boxes(model, nodes, warnings):
         for p in parts[1:]:
             acc = acc.union(p, pad_x=16.0, pad_top=30.0, pad_bottom=12.0)
         acc = acc.union(acc, pad_x=6.0, pad_top=8.0, pad_bottom=6.0)
+        if g.get("kind") in ("compartment", "membrane"):
+            # full-width horizontal band across the whole diagram, not a box
+            # hugging the members, so compartments never falsely "contain"
+            # each other and look like the standard pathway bands
+            xs0 = min(n.x for n in nodes.values())
+            xs1 = max(n.x + n.w for n in nodes.values())
+            span = (xs1 - xs0) + 20.0
+            acc.x = xs0 - 10.0
+            acc.w = span
+            acc.h += 8.0
         boxes[g["id"]] = acc
     return boxes
 
@@ -369,10 +500,18 @@ def generate(model, symbols, out_path, warnings):
         nodes[e["id"]].step = str(e.get("step") or "")
         nodes[e["id"]].lane = float(e.get("lane", 0))
         nodes[e["id"]].measure()
+        if shape_for(nodes[e["id"]].kind) == "circle":
+            d = max(nodes[e["id"]].w, nodes[e["id"]].h)
+            nodes[e["id"]].w = nodes[e["id"]].h = d
 
     compute_ranks(model, nodes, warnings)
     by_rank = order_ranks(model, nodes)
-    content_w, content_h = place(model, nodes, by_rank, warnings)
+    has_compartments = any(g.get("kind") in ("compartment", "membrane")
+                           for g in model["groups"])
+    if has_compartments:
+        content_w, content_h = place_biological(model, nodes, by_rank, warnings)
+    else:
+        content_w, content_h = place(model, nodes, by_rank, warnings)
     group_boxes = build_group_boxes(model, nodes, warnings)
 
     # canvas size: requested width or content width, whichever is larger
@@ -419,7 +558,21 @@ def generate(model, symbols, out_path, warnings):
         leg_rows.append(cur)
     legend_h = len(leg_rows) * 26 + (18 if leg_rows else 0)
 
-    height = MARGIN + title_h + content_h + legend_h + MARGIN
+    insets = model.get("insets", []) or []
+    inset_h = 0.0
+    if insets:
+        inset_h = len(insets) * 24.0  # inter-inset spacing + leader zone
+        for z in insets:
+            focus = z.get("focus", [])
+            rels = [r for r in model["relations"]
+                    if r.get("from") in focus and r.get("to") in focus]
+            inset_h += 44.0 + max(1, len(focus)) * 18.0 + len(rels) * 14.0
+
+    stage_meta_rows = [g for g in model["groups"]
+                       if any(g.get(k) for k in ("goal", "method", "inputs", "outputs"))]
+    stage_meta_h = len(stage_meta_rows) * (F_SUB + 5.0) + (14.0 if stage_meta_rows else 0.0)
+
+    height = MARGIN + title_h + content_h + legend_h + stage_meta_h + inset_h + MARGIN
     # shift everything down by title block
     dy = MARGIN + title_h
     for n in nodes.values():
@@ -479,8 +632,9 @@ def generate(model, symbols, out_path, warnings):
         if b is None:
             continue
         kind = g.get("kind", "group")
-        fill = {"stage": "#F5F0FA", "zone": "#F0F7FA",
-                "apparatus": "#F3F4F6"}.get(kind, symbols["group_fill"])
+        fill = {"stage": "#F5F0FA", "zone": "#F0F7FA", "apparatus": "#F3F4F6",
+                "compartment": "#FDF3F0", "membrane": "#FBEBD8",
+                "subunit": "#F3F4F6"}.get(kind, symbols["group_fill"])
         s.append(f'<g id="group-{sanitize_id(g["id"])}"'
                  + attr("data-group-id", g["id"])
                  + attr("data-kind", kind)
@@ -490,7 +644,7 @@ def generate(model, symbols, out_path, warnings):
                  f'height="{fmt_float(b.h)}" rx="10" fill="{fill}" '
                  f'stroke="#9CA3AF" stroke-width="1.2"/>')
         if g.get("label"):
-            s.append(f'<text x="{fmt_float(b.x + 10)}" y="{fmt_float(b.y + 17)}" '
+            s.append(f'<text x="{fmt_float(b.x + 10)}" y="{fmt_float(b.y + 17.0)}" '
                      f'font-family="{FONT_STACK}" font-size="{fmt_float(F_GLABEL)}" '
                      f'fill="{C_GROUP_LABEL}">{escape(g["label"])}</text>')
         s.append('</g>')
@@ -613,9 +767,7 @@ def generate(model, symbols, out_path, warnings):
                  + attr("data-kind", n.kind)
                  + (attr("data-step", n.step) if n.step else "")
                  + evidence_attrs(n.evidence) + '>')
-        s.append(f'<rect x="{fmt_float(n.x)}" y="{fmt_float(n.y)}" width="{fmt_float(n.w)}" '
-                 f'height="{fmt_float(n.h)}" rx="8" fill="{n.color}" '
-                 f'stroke="{symbols["node_stroke"]}" stroke-width="1.4"/>')
+        s.append(node_shape_svg(n, symbols))
         ty = n.y + PAD_Y + F_LABEL * 0.78
         for ln in n.lines:
             s.append(f'<text x="{fmt_float(n.cx)}" y="{fmt_float(ty)}" '
@@ -679,6 +831,77 @@ def generate(model, symbols, out_path, warnings):
                 lx += w
             ly += 26
         s.append('</g>')
+
+    # ---------------------------------------------------- stage metadata
+    if stage_meta_rows:
+        sy = height - MARGIN - inset_h - stage_meta_h + 4.0
+        s.append('<g id="stage-metadata">')
+        s.append(f'<text x="{fmt_float(MARGIN)}" y="{fmt_float(sy)}" '
+                 f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                 f'font-weight="bold" fill="{C_GROUP_LABEL}">阶段目标 / 方法 / 输入 / 输出</text>')
+        sy += F_SUB + 5.0
+        for g in stage_meta_rows:
+            parts = []
+            if g.get("goal"):
+                parts.append("目标: " + str(g["goal"]))
+            if g.get("method"):
+                parts.append("方法: " + str(g["method"]))
+            if g.get("inputs"):
+                parts.append("输入: " + ", ".join(str(x) for x in g["inputs"]))
+            if g.get("outputs"):
+                parts.append("输出: " + ", ".join(str(x) for x in g["outputs"]))
+            row = (g.get("label") or g["id"]) + ": " + " · ".join(parts)
+            s.append(f'<text x="{fmt_float(MARGIN + 10)}" y="{fmt_float(sy)}" '
+                     f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                     f'fill="{C_TEXT}" data-group-id="{escape(g["id"])}" '
+                     f'data-group-meta="true">{escape(row)}</text>')
+            sy += F_SUB + 5.0
+        s.append('</g>')
+
+    # ----------------------------------------------------------- insets
+    if insets:
+        iz_y = height - MARGIN - inset_h + 12.0
+        for z in insets:
+            zid = z.get("id", "z")
+            zlabel = z.get("label", "Enlarged view")
+            focus = z.get("focus", [])
+            rels = [r for r in model["relations"]
+                    if r.get("from") in focus and r.get("to") in focus]
+            box_h = 44.0 + max(1, len(focus)) * 18.0 + len(rels) * 14.0
+            s.append(f'<g id="inset-{sanitize_id(zid)}"'
+                     + attr("data-inset-id", zid)
+                     + attr("data-focus", ",".join(focus))
+                     + attr("data-label", zlabel)
+                     + evidence_attrs(z.get("evidence", {})) + '>')
+            s.append(f'<rect x="{fmt_float(MARGIN)}" y="{fmt_float(iz_y)}" '
+                     f'width="{fmt_float(width - 2 * MARGIN)}" height="{fmt_float(box_h)}" '
+                     f'rx="8" fill="#FDFDFD" stroke="#9CA3AF" stroke-width="1.1"/>')
+            s.append(f'<text x="{fmt_float(MARGIN + 12)}" y="{fmt_float(iz_y + 17)}" '
+                     f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                     f'font-weight="bold" fill="{C_GROUP_LABEL}">'
+                     f'{escape("局部放大: " + zlabel)}</text>')
+            ty = iz_y + 34.0
+            for fid in focus:
+                node = nodes.get(fid)
+                if node is None:
+                    continue
+                sub = f"({node.etype})" if node.etype else ""
+                s.append(f'<text x="{fmt_float(MARGIN + 16)}" y="{fmt_float(ty)}" '
+                         f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                         f'fill="{C_TEXT}">{escape(node.label + " " + sub)}</text>')
+                ty += 18.0
+            for r in rels:
+                rt = r["type"]
+                spec = symbols["relation_types"].get(rt, {})
+                rtext = f"{r.get('from')} → {r.get('to')}: {rt}"
+                if r.get("label"):
+                    rtext += f" ({r['label']})"
+                s.append(f'<text x="{fmt_float(MARGIN + 16)}" y="{fmt_float(ty)}" '
+                         f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                         f'fill="{spec.get('color', C_SUB)}">{escape(rtext)}</text>')
+                ty += 14.0
+            s.append('</g>')
+            iz_y += box_h + 24.0
 
     s.append('</svg>\n')
 
