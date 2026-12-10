@@ -36,8 +36,11 @@ export MPLCONFIGDIR=/app/work/.mpl     # 本地使用时任选可写目录
 6. **数值缺源不显示**。运行条件或测量值放在 `value_label`，必须另有
    `data_evidence.quote`；不得把设备位号中的数字当成工作参数。缺失不是零。
 7. **构型与操作的区分**。`component`/`stage` 只表达材料明确给出的部件/阶段；
-   不把“瓶、装置、路线”等类别标签推断成实际连接关系。若题目含生物机制来源，
-   仍按该来源的实体与相互作用表达，不强套实验装置类别。
+   不把“瓶、装置、路线”等类别标签推断成实际连接关系。若题目含生物机制来源（如 figure03），
+   仍按该来源的实体与相互作用表达，不强套实验装置类别：实体用生物 `kind`
+   （protein/gene/receptor/complex/small_molecule/compartment/cell/family，配椭圆/六边形/圆形/
+   跨膜矩形等形状），关系用 `activates`/`inhibits`/`binds`/`modifies`/`transports`/`indirect`，
+   区室用 `groups[].kind: compartment/membrane`。
 8. **宁可部分交付**。**不能凭引文通过就宣称科学正确**，也不能用格式通过掩盖
    材料缺失或源冲突。已完成的部分先保存，余下项写清限制和人工确认需求。
 
@@ -79,12 +82,24 @@ python "$SKILL/scripts/parse_sources.py" \
 均回到原始数据/文本，不从别人的图反推精确值。分析绘图不是本 Skill 主任务：若明确要求
 统计图，优先用随案源数据和可复现的绘图脚本，保留列名、单位、映射和数据范围。
 
-详细边界见 [references/data-readiness.md](references/data-readiness.md)。
+详细边界见 [references/scenario-playbooks.md](references/scenario-playbooks.md) 与
+[references/model-schema.md](references/model-schema.md)。
 
-### 3. Agent 编写模型，运行画前校验
+### 3. 复制大纲模板并就地填写，运行画前校验
 
-详见 [references/model-schema.md](references/model-schema.md) 与
-[references/symbol-conventions.md](references/symbol-conventions.md)。最小装置片段：
+```bash
+cp "$SKILL/assets/outline-template.json" /app/work/model.json
+```
+
+先把空白骨架复制为 `/app/work/model.json`，再逐项就地填实：每个实体 `id`/`label`/`type`/
+`kind`(component/utility/process/input/output/waste/sensor/controller/decision/milestone/
+sample/other)/`step`/`lane`/`evidence`；每条关系 `from`/`to`/`type`/`direction`/`label`/
+`direct`/`from_port`/`to_port`/`value_label`/`evidence`(+`data_evidence` 当有数值时)；每个组
+`label`/`kind`(zone/stage/apparatus/subunit)/`members`/`evidence`，技术路线的**阶段**还要填
+`goal`/`method`/`inputs`/`outputs`（阶段目标、方法手段、输入、输出，缺来源留空不补造）；装置复杂
+区域用顶层 `insets[]` 填 `id`/`label`/`focus`(要放大的实体)/`evidence` 表示**局部放大**。不要从零
+手写，直接在骨架里改，能显著减少漏填字段。详见 [references/model-schema.md](references/model-schema.md)
+与 [references/symbol-conventions.md](references/symbol-conventions.md)。最小装置片段：
 
 ```json
 {
@@ -218,8 +233,9 @@ python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure_ed
 
 ## 最小示例与回归测试
 
-两个**明确标注为 synthetic interface fixtures** 的示例位于 `examples/`：一个装置
-回流与控制回路、一个阶段化技术路线。它们不是平台官方案例或科学方案，不能作为真实条件
+三个**明确标注为 synthetic interface fixtures** 的示例位于 `examples/`：一个装置
+回流与控制回路、一个阶段化技术路线、一个生物信号通路（figure03 生物来源：区室带 +
+基因椭圆/复合物六边形/小分子圆形等形状）。它们不是平台官方案例或科学方案，不能作为真实条件
 引用。生成图前运行：
 
 ```bash
