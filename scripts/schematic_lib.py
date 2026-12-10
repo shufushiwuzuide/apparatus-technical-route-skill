@@ -28,6 +28,13 @@ APPARATUS_CLASSES = {
     "component", "utility", "process", "input", "output", "waste",
     "sensor", "controller", "decision", "milestone", "sample", "other"
 }
+# figure03 uses biological sources; these entity kinds and shapes keep that case
+# renderable without forcing biological entities into apparatus classes.
+BIO_CLASSES = {
+    "protein", "gene", "receptor", "complex", "small_molecule",
+    "compartment", "cell", "family", "process"
+}
+ENTITY_KINDS = APPARATUS_CLASSES | BIO_CLASSES
 STEP_RE = re.compile(r"^(\d+)([A-Za-z]?)$")
 
 # Shared rendering constants: single source of truth for make_schematic.py,
@@ -198,10 +205,10 @@ def check_model(model: dict, symbols: dict) -> list[dict]:
                              "detail": f"duplicate entity id: {eid}"})
         ent_ids.add(eid)
         entity_by_id[eid] = e
-        if e.get("kind") not in APPARATUS_CLASSES:
+        if e.get("kind") not in ENTITY_KINDS:
             findings.append({"severity": "error", "code": "invalid_entity_kind",
                              "detail": f"entity '{eid}' kind {e.get('kind')!r} not in "
-                                       f"{sorted(APPARATUS_CLASSES)}"})
+                                       f"{sorted(ENTITY_KINDS)}"})
         step = str(e.get("step") or "")
         if step:
             m = STEP_RE.fullmatch(step)
