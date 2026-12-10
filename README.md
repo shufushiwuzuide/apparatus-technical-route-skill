@@ -7,8 +7,14 @@
 ## 范围
 
 面向实验装置、物料流、工艺流程和技术路线，不判断实验本身的科学合理性，也不从缺失信息
-补造安全条件、装置连接、时序或数值。任务中同时包含生物机制来源时，按实际来源保留名词
-与相互作用，不因题型标签把生物机制硬套成设备图。
+补造安全条件、装置连接、时序或数值。任务中同时包含生物机制来源时（如 figure03），按实际
+来源保留名词与相互作用，不因题型标签把生物机制硬套成设备图：生物实体用
+protein/gene/receptor/complex/small_molecule 等类别并配基因椭圆、复合物六边形、小分子
+圆形等形状，区室（extracellular/membrane/cytoplasm/nucleus）用 `groups[].kind:
+compartment/membrane` 渲染为整幅宽度的横向区室带，通路按 rank 从左到右流动、反馈边跨带。
+
+技术路线的阶段除成员归属外，还填 `goal`/`method`/`inputs`/`outputs`（阶段目标、方法手段、
+输入、输出），渲染为图下方的阶段元信息表；装置复杂区域用顶层 `insets[]` 表示局部放大。
 
 核心约束：
 
@@ -55,7 +61,6 @@ python3 -m pip install pypdfium2  # 仅在确需该 PDF 渲染后端时安装
 | `references/model-schema.md` | 实体、接口、数值、步骤和组字段 |
 | `references/symbol-conventions.md` | 视觉语义及流/图例审计 |
 | `references/scenario-playbooks.md` | 装置、流程、技术路线、chart 和编辑边界 |
-| `references/data-readiness.md` | 源数据可绘制及缺失处理 |
 | `references/output-schema.md` | `case_id`、来源、状态、不确定性和契约字段 |
 | `scripts/parse_sources.py` | 原始文本/PDF 的 sha256 与页/行级材料索引 |
 | `scripts/init_result.py`, `check_result.py` | `output_contract` 对应结构化工单及校验 |
@@ -64,7 +69,7 @@ python3 -m pip install pypdfium2  # 仅在确需该 PDF 渲染后端时安装
 | `scripts/verify_svg.py` | 独立 SVG 回读及几何/语义/图例检查 |
 | `scripts/edit_svg.py` | 保真结构化编辑、来源和未触及元素签名 |
 | `scripts/export_svg.py` | 真实后端导出、字体/DPI/PDF 检查 |
-| `examples/` | 两个人工合成接口夹具，不是官方案例或科学协议 |
+| `examples/` | 三个人工合成接口夹具（装置回路、技术路线、生物通路），不是官方案例或科学协议 |
 
 ## 最小调用与失败测试
 
@@ -81,7 +86,7 @@ python scripts/smoke_test.py --work /tmp/apparatus-route-smoke
 - 红色物料路径代替定义中的蓝色：`stream_semantics`；
 - 标题专用修改：其他元素签名保持不变。
 
-当前两个示例各自上述主链路均为通过。它们只说明实现约束和回归行为，**不是官方固定
+当前三个示例各自上述主链路均为通过。它们只说明实现约束和回归行为，**不是官方固定
 案例的结果、白板增益或科学合理性评分**。没有可访问的正式案例输入时，不虚构运行成功。
 输出核验提供一致性证据；对材料的科学判断由 Agent 在证据范围内完成。
 
