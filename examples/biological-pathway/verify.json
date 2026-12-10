@@ -1,0 +1,265 @@
+{
+  "status": "pass",
+  "model_entities": 5,
+  "model_relations": 4,
+  "svg_nodes": 5,
+  "svg_edges": 4,
+  "svg_groups": 4,
+  "fail_count": 0,
+  "warn_count": 0,
+  "checks": [
+    {
+      "check": "structure",
+      "target": "svg",
+      "status": "pass",
+      "detail": "generator comment present"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "LIG",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "LIG",
+      "status": "pass",
+      "detail": "entity kind='small_molecule', expected 'small_molecule'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "REC",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "REC",
+      "status": "pass",
+      "detail": "entity kind='receptor', expected 'receptor'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "KIN",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "KIN",
+      "status": "pass",
+      "detail": "entity kind='protein', expected 'protein'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "CX",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "CX",
+      "status": "pass",
+      "detail": "entity kind='complex', expected 'complex'"
+    },
+    {
+      "check": "entity_coverage",
+      "target": "GEN",
+      "status": "pass",
+      "detail": "node present, label matches"
+    },
+    {
+      "check": "entity_kind",
+      "target": "GEN",
+      "status": "pass",
+      "detail": "entity kind='gene', expected 'gene'"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "r1",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "r2",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "r3",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "relation_coverage",
+      "target": "r4",
+      "status": "pass",
+      "detail": "edge present, attrs match"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "r1",
+      "status": "pass",
+      "detail": "end marker none matches type 'binds' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "r1",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for binds"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "r2",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'activates' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "r2",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for activates"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "r3",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'modifies' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "r3",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for modifies"
+    },
+    {
+      "check": "marker_semantics",
+      "target": "r4",
+      "status": "pass",
+      "detail": "end marker mk-arrow matches type 'activates' direction 'A_to_B'"
+    },
+    {
+      "check": "stream_semantics",
+      "target": "r4",
+      "status": "pass",
+      "detail": "stroke=#1F2933, expected #1F2933 for activates"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "r1",
+      "status": "skip",
+      "detail": "no directional marker on this edge"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "r2",
+      "status": "pass",
+      "detail": "arrow tip is on the 'KIN' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "r3",
+      "status": "pass",
+      "detail": "arrow tip is on the 'CX' side (semantic target)"
+    },
+    {
+      "check": "marker_geometry",
+      "target": "r4",
+      "status": "pass",
+      "detail": "arrow tip is on the 'GEN' side (semantic target)"
+    },
+    {
+      "check": "containment",
+      "target": "EXTRA/LIG",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "MEMB/REC",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "CYT/KIN",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "CYT/CX",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "containment",
+      "target": "NUC/GEN",
+      "status": "pass",
+      "detail": "member enclosed by its group box"
+    },
+    {
+      "check": "text_fit",
+      "target": "LIG",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "REC",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "KIN",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "CX",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "text_fit",
+      "target": "GEN",
+      "status": "pass",
+      "detail": "label fits its box"
+    },
+    {
+      "check": "layout_overlap",
+      "target": "nodes+groups",
+      "status": "pass",
+      "detail": "no node/node or ambiguous group/group overlaps"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "activates",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "binds",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "contains",
+      "status": "pass",
+      "detail": "legend item present"
+    },
+    {
+      "check": "legend_coverage",
+      "target": "modifies",
+      "status": "pass",
+      "detail": "legend item present"
+    }
+  ],
+  "verified_at": "2026-12-10T20:28:32+08:00"
+}
