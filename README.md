@@ -16,6 +16,12 @@ compartment/membrane` 渲染为整幅宽度的横向区室带，通路按 rank �
 技术路线的阶段除成员归属外，还填 `goal`/`method`/`inputs`/`outputs`（阶段目标、方法手段、
 输入、输出），渲染为图下方的阶段元信息表；装置复杂区域用顶层 `insets[]` 表示局部放大。
 
+任务要求**数据图表**时，用顶层 `chart_type`（bar/line/scatter）+ `data_encoding[]`
+（每系列 `series`/`points`/`x_labels`/`evidence`）走图表渲染路径：点值逐字来自材料、
+绝不变造，只画给定数据、不做拟合或统计；一次产出可编辑 SVG、PNG（300 dpi）和矢量 PDF。
+生成路径还追加 `--pptx` 出可编辑 PPTX 镜像，并把完整 model 嵌入 `<metadata id="model-embed">`
+使 SVG 自包含、可复跑。
+
 核心约束：
 
 - **每个元素可回查**：实体/关系/组带逐字引文与页码、段落、表格行或文件行号。
@@ -69,7 +75,7 @@ python3 -m pip install pypdfium2  # 仅在确需该 PDF 渲染后端时安装
 | `scripts/verify_svg.py` | 独立 SVG 回读及几何/语义/图例检查 |
 | `scripts/edit_svg.py` | 保真结构化编辑、来源和未触及元素签名 |
 | `scripts/export_svg.py` | 真实后端导出、字体/DPI/PDF 检查 |
-| `examples/` | 三个人工合成接口夹具（装置回路、技术路线、生物通路），不是官方案例或科学协议 |
+| `examples/` | 四个人工合成接口夹具（装置回路、技术路线、生物通路、数据图表），不是官方案例或科学协议 |
 
 ## 最小调用与失败测试
 
@@ -86,19 +92,21 @@ python scripts/smoke_test.py --work /tmp/apparatus-route-smoke
 - 红色物料路径代替定义中的蓝色：`stream_semantics`；
 - 标题专用修改：其他元素签名保持不变。
 
-当前三个示例各自上述主链路均为通过。它们只说明实现约束和回归行为，**不是官方固定
+当前四个示例各自上述主链路均为通过。它们只说明实现约束和回归行为，**不是官方固定
 案例的结果、白板增益或科学合理性评分**。没有可访问的正式案例输入时，不虚构运行成功。
 输出核验提供一致性证据；对材料的科学判断由 Agent 在证据范围内完成。
 
 ## 输入与交付
 
-模型至少含 `entities` 和 `relations`，每个关键关系有支持语义的来源。目标输出通常包括：
+模型至少含 `entities` 和 `relations`（数据图表则含 `chart_type`+`data_encoding`），每个关键
+关系/数据系列有支持语义的来源。目标输出通常包括：
 
 - `model.json`：可复跑主源和数据映射；
-- `figure.svg`：真实、分层的矢量可编辑稿；
+- `figure.svg`：真实、分层的矢量可编辑稿（内嵌 `<metadata id="model-embed">`）；
 - `figure_300dpi.png`（任务另有 DPI 时采用其要求）；
 - `figure.pdf`：真实导出件和字体检查结果；
-- `verify.json`、`export.json`、`render.json`、来源索引；
+- `figure.pptx`：可编辑 PPTX 镜像（python-pptx 可用时）；
+- `verify.json`、`render.json`、来源索引；
 - `result.json`：`case_id`、原始 output contract 字段、状态、来源、不确定性、修改与路径。
 
 运行时读取实际 `/input/case.json` 与任务书，`output_contract` 有额外字段时均镜像保留，
@@ -112,4 +120,4 @@ python scripts/smoke_test.py --work /tmp/apparatus-route-smoke
 - 复杂统计图需以实际源数据创建可复查绘图代码，不能将流程 SVG 渲染器当作数值图表工具；
 - 修改流类型/符号修改 `symbols/symbols.json` 后，要检查生成、编辑、图例、回读和
   matplotlib/PIL 导出的语义一致性，并对 PNG 目检；
-- 维护时先跑两个夹具，再添加最小失败用例测试新增错误，保留变更原因和核验结论。
+- 维护时先跑四个夹具，再添加最小失败用例测试新增错误，保留变更原因和核验结论。
