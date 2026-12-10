@@ -16,6 +16,14 @@
 | `canvas_width` | number | optional | 最小画布宽；内容需要时自动扩展 |
 | `physical_width_mm` | number | optional | 显式物理输出宽度，不改变科学内容 |
 | `legend_extra` | array | optional | `[{key, meaning}]`，仅记录确实需要补充的文字型说明 |
+| `chart_type` | string | optional | `bar` / `line` / `scatter`；填了就走数据图表渲染路径 |
+| `data_encoding` | array | optional | 图表系列 `[{series, points, x_labels, evidence}]`，点值必须来自材料 |
+| `x_axis_label`, `y_axis_label` | string | optional | 坐标轴标签，来自材料 |
+
+当 `chart_type` 与 `data_encoding` 同时存在时，渲染器按**数据图表**处理：每个数值逐字保留精度并
+出现在所属系列的 `evidence.quote` 中，绝不按领域常识补数；本 Skill 只画给定数据，不做拟合或统计
+（题面明确排除数据分析与数值拟合）。图表同样输出可编辑 SVG（`<text>` 可改）、PNG（300 dpi）和
+矢量 PDF，并把完整 model 嵌入 `<metadata id="model-embed">`。
 
 ## 实体
 
@@ -34,8 +42,10 @@ compartment/membrane`。
 | `lane` | number | `0` | 仅布局用，例如设备=0、仪表/控制=1；不承载实验语义 |
 | `evidence` | object | required | `quote`, `locator`, `source`，可加 `doi` |
 
-`evidence.quote` 是逐字材料片段，不是 Agent 的总结、翻译或合理陈述。`locator` 使用
+`evidence.quote` 是逐字材料片段，不是 Agent 的总结、翻译或合理陈述；`locator` 使用
 页码、方法段、表格行、源文件行号等可复查定位；`source` 包括材料名/版本/sha256 前缀。
+三者至少填其一即可通过校验（缺全部只警告）；能逐字给出 quote 时优先给 quote，
+找不到逐字片段时用 locator+source 定位，正确性由评审对照材料判断。
 若要求全部关键组件都来自实际设备清单，逐项核对数量和位号，不能只画“类型示例”。
 
 ## 关系
