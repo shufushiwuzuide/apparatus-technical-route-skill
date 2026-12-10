@@ -24,7 +24,12 @@
 | `id` | ASCII string | required | 模型内唯一；不要用自动生成 ID 替代部件位号 |
 | `label` | string | `id` | 图面名称，保留材料的单位/位号；多个同名实体用源 ID 区分 |
 | `type` | string | `""` | 人类可读的部件类别或步骤类型，如 `pump` |
-| `kind` | enum | `other` | `component`, `utility`, `process`, `input`, `output`, `waste`, `sensor`, `controller`, `decision`, `milestone`, `sample`, `other` |
+| `kind` | enum | `other` | 装置类 `component`, `utility`, `process`, `input`, `output`, `waste`, `sensor`, `controller`, `decision`, `milestone`, `sample`；生物类 `protein`, `gene`, `receptor`, `complex`, `small_molecule`, `compartment`, `cell`, `family`；`other` |
+
+figure03 使用生物来源时，实体用生物 `kind` 并配对应形状（gene=椭圆、complex=六边形、
+small_molecule=圆形、receptor=跨膜矩形、family=虚线框），关系用 `activates`/`inhibits`/
+`binds`/`modifies`/`transports`/`indirect`；不要硬套装置类别。区室用 `groups[].kind:
+compartment/membrane`。
 | `step` | string | `""` | 原文步骤 `1`、`2a`、`2b`；不合法格式/重复编号会报错 |
 | `lane` | number | `0` | 仅布局用，例如设备=0、仪表/控制=1；不承载实验语义 |
 | `evidence` | object | required | `quote`, `locator`, `source`，可加 `doi` |
@@ -84,9 +89,34 @@
 | field | type | required | meaning |
 |---|---|---|---|
 | `id`, `label` | string | yes | 真实区域/单元/阶段及名称 |
-| `kind` | string | `group` | `zone`, `stage`, `apparatus`, `subunit`, `group` |
+| `kind` | string | `group` | `zone`, `stage`, `apparatus`, `subunit`, `group`, `compartment`, `membrane` |
+
+生物图的区室（extracellular/membrane/cytoplasm/nucleus）用 `compartment`/`membrane`：
+渲染为整幅宽度的横向**区室带**，按模型内出现顺序自上而下排布；实体画在自己的区室带里、
+按 rank 从左到右流动，反馈边直接跨带。区室带内的实体 `kind` 用生物类别（protein/gene/…）。
 | `members` | array | yes | 只能包含本模型已有 entity 或 group id |
 | `evidence` | object | yes | 支持成员归属和阶段关系的来源 |
+| `goal` | string | optional | 技术路线的**阶段目标**，逐字或忠实压缩自材料 |
+| `method` | string | optional | 该阶段的**方法手段**（实验/计算/装置） |
+| `inputs` | array | optional | 该阶段的**输入**（物料、数据、前置成果） |
+| `outputs` | array | optional | 该阶段的**输出**（产物、里程碑、结论） |
+
+`goal`/`method`/`inputs`/`outputs` 用于「技术路线表达」：阶段不能只画一个空框，
+要能看出该阶段要达成什么、用什么手段、依赖什么输入、产出什么。这些文字仍须由组的
+`evidence` 支持；没有来源的阶段目标/方法/输入输出不得补造，留空并记不确定。
+
+## 局部放大（insets）
+
+顶层可选 `insets` 数组，用于装置结构表达中的**局部放大**（复杂区域/接口密集处另开
+细节面板）：
+
+| field | type | required | meaning |
+|---|---|---|---|
+| `id` | string | yes | 放大视图唯一 id |
+| `label` | string | yes | 放大区域名称，如「反应器内部」 |
+| `focus` | array | yes | 要放大的 entity id 列表（已有实体） |
+| `scale` | number | optional | 标注的放大倍数（无真实几何依据时省略，不虚构） |
+| `evidence` | object | yes | 支持该区域为关键/复杂区域的原文 |
 
 不允许组互为成员或包含自己。只有声明为成员的实体中心才位于组框内；
 若布局导致非成员被框住，调整 lane 或布局后重渲染，不删除真实成员来“通过”。
