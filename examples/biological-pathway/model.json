@@ -1,0 +1,36 @@
+{
+  "title": "Synthetic biological pathway (figure03 interface example)",
+  "canvas_width": 980,
+  "entities": [
+    {"id": "LIG", "label": "Ligand", "type": "growth factor", "kind": "small_molecule",
+     "evidence": {"quote": "The ligand is extracellular and binds the receptor", "locator": "source.md line 7", "source": "synthetic pathway fixture"}},
+    {"id": "REC", "label": "Receptor", "type": "RTK", "kind": "receptor",
+     "evidence": {"quote": "The receptor spans the plasma membrane and activates the kinase", "locator": "source.md line 8", "source": "synthetic pathway fixture"}},
+    {"id": "KIN", "label": "Kinase", "type": "enzyme", "kind": "protein",
+     "evidence": {"quote": "The receptor activates the kinase", "locator": "source.md line 8", "source": "synthetic pathway fixture"}},
+    {"id": "CX", "label": "Signaling complex", "type": "multimer", "kind": "complex",
+     "evidence": {"quote": "The kinase modifies the subunits to form a complex in the cytoplasm", "locator": "source.md line 9", "source": "synthetic pathway fixture"}},
+    {"id": "GEN", "label": "Target gene", "type": "TF target", "kind": "gene",
+     "evidence": {"quote": "The complex activates the target gene in the nucleus", "locator": "source.md line 10", "source": "synthetic pathway fixture"}}
+  ],
+  "groups": [
+    {"id": "EXTRA", "label": "extracellular", "kind": "compartment", "members": ["LIG"],
+     "evidence": {"quote": "The ligand is extracellular", "locator": "source.md line 7", "source": "synthetic pathway fixture"}},
+    {"id": "MEMB", "label": "plasma membrane", "kind": "membrane", "members": ["REC"],
+     "evidence": {"quote": "The receptor spans the plasma membrane", "locator": "source.md line 8", "source": "synthetic pathway fixture"}},
+    {"id": "CYT", "label": "cytoplasm", "kind": "compartment", "members": ["KIN", "CX"],
+     "evidence": {"quote": "to form a complex in the cytoplasm", "locator": "source.md line 9", "source": "synthetic pathway fixture"}},
+    {"id": "NUC", "label": "nucleus", "kind": "compartment", "members": ["GEN"],
+     "evidence": {"quote": "the target gene in the nucleus", "locator": "source.md line 10", "source": "synthetic pathway fixture"}}
+  ],
+  "relations": [
+    {"id": "r1", "from": "LIG", "to": "REC", "type": "binds", "direction": "A_to_B",
+     "evidence": {"quote": "the ligand binds the receptor", "locator": "source.md line 7", "source": "synthetic pathway fixture"}},
+    {"id": "r2", "from": "REC", "to": "KIN", "type": "activates", "direction": "A_to_B",
+     "evidence": {"quote": "The receptor activates the kinase", "locator": "source.md line 8", "source": "synthetic pathway fixture"}},
+    {"id": "r3", "from": "KIN", "to": "CX", "type": "modifies", "direction": "A_to_B",
+     "evidence": {"quote": "The kinase modifies the subunits to form a complex", "locator": "source.md line 9", "source": "synthetic pathway fixture"}},
+    {"id": "r4", "from": "CX", "to": "GEN", "type": "activates", "direction": "A_to_B",
+     "evidence": {"quote": "The complex activates the target gene", "locator": "source.md line 10", "source": "synthetic pathway fixture"}}
+  ]
+}
