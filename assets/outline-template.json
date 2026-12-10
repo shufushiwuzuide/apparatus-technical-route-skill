@@ -1,0 +1,25 @@
+{
+  "scope": "BLANK OUTLINE ONLY. Copy to /app/work/model.json and fill every field from the actual material. This is a fill-in skeleton, not a study answer.",
+  "title": "",
+  "figure_label": "",
+  "entities": [
+    {"id": "e1", "label": "", "type": "", "kind": "component", "step": "", "lane": 0,
+     "evidence": {"quote": "", "locator": "", "source": ""}},
+    {"id": "e2", "label": "", "type": "", "kind": "component", "step": "", "lane": 0,
+     "evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
+  "relations": [
+    {"id": "r1", "from": "e1", "to": "e2", "type": "material_flow", "direction": "A_to_B",
+     "label": "", "direct": true, "from_port": "", "to_port": "", "value_label": "",
+     "evidence": {"quote": "", "locator": "", "source": ""},
+     "data_evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
+  "groups": [
+    {"id": "g1", "label": "", "kind": "apparatus", "members": ["e1", "e2"],
+     "evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
+  "canvas_width": null,
+  "physical_width_mm": null,
+  "legend_extra": [],
+  "uncertainties": []
+}
