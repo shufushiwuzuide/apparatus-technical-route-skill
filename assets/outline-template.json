@@ -16,6 +16,11 @@
   ],
   "groups": [
     {"id": "g1", "label": "", "kind": "apparatus", "members": ["e1", "e2"],
+     "goal": "", "method": "", "inputs": [], "outputs": [],
+     "evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
+  "insets": [
+    {"id": "z1", "label": "", "focus": ["e1"], "scale": null,
      "evidence": {"quote": "", "locator": "", "source": ""}}
   ],
   "canvas_width": null,
