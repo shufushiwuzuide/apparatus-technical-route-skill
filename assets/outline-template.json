@@ -23,9 +23,13 @@
     {"id": "z1", "label": "", "focus": ["e1"], "scale": null,
      "evidence": {"quote": "", "locator": "", "source": ""}}
   ],
+  "parameters": [
+    {"id": "p1", "label": "", "value": "", "unit": "", "attach_to": "e1",
+     "evidence": {"quote": "", "locator": "", "source": ""}}
+  ],
   "chart_type": null,
   "data_encoding": [
-    {"series": "", "points": [], "x_labels": [],
+    {"series": "", "points": [], "x_labels": [], "error": [], "n": null, "significance": [],
      "evidence": {"quote": "", "locator": "", "source": ""}}
   ],
   "x_axis_label": "",
