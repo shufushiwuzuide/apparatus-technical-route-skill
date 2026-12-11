@@ -17,13 +17,19 @@
 | `physical_width_mm` | number | optional | 显式物理输出宽度，不改变科学内容 |
 | `legend_extra` | array | optional | `[{key, meaning}]`，仅记录确实需要补充的文字型说明 |
 | `chart_type` | string | optional | `bar` / `line` / `scatter`；填了就走数据图表渲染路径 |
-| `data_encoding` | array | optional | 图表系列 `[{series, points, x_labels, evidence}]`，点值必须来自材料 |
+| `data_encoding` | array | optional | 图表系列 `[{series, points, x_labels, error?, n?, significance?, evidence}]`，点值必须来自材料 |
+| `parameters` | array | optional | 部件数值 `[{id, label, value, unit, attach_to, evidence}]`，数值+单位逐字来自材料并绑定到实体 |
 | `x_axis_label`, `y_axis_label` | string | optional | 坐标轴标签，来自材料 |
 
 当 `chart_type` 与 `data_encoding` 同时存在时，渲染器按**数据图表**处理：每个数值逐字保留精度并
 出现在所属系列的 `evidence.quote` 中，绝不按领域常识补数；本 Skill 只画给定数据，不做拟合或统计
-（题面明确排除数据分析与数值拟合）。图表同样输出可编辑 SVG（`<text>` 可改）、PNG（300 dpi）和
-矢量 PDF，并把完整 model 嵌入 `<metadata id="model-embed">`。
+（题面明确排除数据分析与数值拟合）。`error`（每点一个数值，画误差棒）、`n`（正整数样本量，进图例）、
+`significance`（每点一个显著性标签）为可选统计标注，均须来自材料。图表同样输出可编辑 SVG
+（`<text>` 可改）、PNG（300 dpi）和矢量 PDF，并把完整 model 嵌入 `<metadata id="model-embed">`。
+
+`parameters` 把材料给出的运行条件/测量值（流量、温度、体积、浓度等）画到对应部件框内：
+`attach_to` 指向已有实体 id，`value`+`unit` 逐字来自材料（quote 里须包含该数值，缺源不显示），
+`label` 为可选量名。这是题面「数据编码」与「标注数值与来源一致」的直接落点。
 
 ## 实体
 
