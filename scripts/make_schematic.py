@@ -62,16 +62,20 @@ class Node(Box):
         self.step = ""
         self.lane = 0
         self.lines = [label]
+        self.params: list[dict] = []
 
     def measure(self):
         display = f"{self.step}. {self.label}" if self.step else self.label
         self.lines = wrap_label(display, NODE_MAX_W - 2 * PAD_X, F_LABEL) or [""]
         w_text = max(est_text_width(ln, F_LABEL) for ln in self.lines)
         w_sub = est_text_width(self.etype, F_SUB) if self.etype else 0
-        self.w = max(w_text, w_sub) + 2 * PAD_X
+        w_param = max([est_text_width(p["text"], F_SUB) for p in self.params] or [0])
+        self.w = max(w_text, w_sub, w_param) + 2 * PAD_X
         self.h = len(self.lines) * (F_LABEL + 3.5) + 2 * PAD_Y
         if self.etype:
             self.h += F_SUB + 4.0
+        if self.params:
+            self.h += len(self.params) * (F_SUB + 2.5) + 3.0
 
 
 def classify_color(etype: str, symbols: dict) -> str:
@@ -473,6 +477,53 @@ def backward_loop_path(src: Box, dst: Box, nodes: dict, width: float):
     return p0, (loop_x, src.cy), (loop_x, dst.cy), p3
 
 
+def orthogonal_path(src: Box, dst: Box, nodes: dict, same_rank_backward: bool):
+    """L-shaped orthogonal polyline for diagonal edges (different rank and lane).
+
+    Returns a list of points. Two candidate L routes (horizontal-then-vertical
+    and vertical-then-horizontal) are scored by how many intermediate node
+    interiors they clip; the route with fewer clips is chosen. This keeps
+    diagonal connections off intermediate boxes and near-right-angle, matching
+    the "≥8px orthogonal segments" readability requirement.
+    """
+    p0, p3 = attach_points(src, dst)
+    if same_rank_backward:
+        ydip = max(src.y + src.h, dst.y + dst.h) + 46.0
+        return [p0, (p0[0], ydip), (p3[0], ydip), p3]
+
+    hv = [p0, (p3[0], p0[1]), p3]
+    vh = [p0, (p0[0], p3[1]), p3]
+
+    def clips(pts):
+        count = 0
+        for i in range(len(pts) - 1):
+            a, b = pts[i], pts[i + 1]
+            for n in nodes.values():
+                if n is src or n is dst:
+                    continue
+                if abs(a[1] - b[1]) < 1e-6:  # horizontal segment
+                    y = a[1]
+                    x0, x1 = min(a[0], b[0]), max(a[0], b[0])
+                    if n.y < y < n.y + n.h and x0 < n.x + n.w and x1 > n.x:
+                        count += 1
+                elif abs(a[0] - b[0]) < 1e-6:  # vertical segment
+                    x = a[0]
+                    y0, y1 = min(a[1], b[1]), max(a[1], b[1])
+                    if n.x < x < n.x + n.w and y0 < n.y + n.h and y1 > n.y:
+                        count += 1
+        return count
+
+    # only enforce >=8px segment length on the bent leg
+    def min_leg(pts):
+        return min((abs(pts[i][0] - pts[i + 1][0]) + abs(pts[i][1] - pts[i + 1][1])
+                    for i in range(len(pts) - 1)), default=1e9)
+
+    if abs(p0[0] - p3[0]) < 8 or abs(p0[1] - p3[1]) < 8:
+        return [p0, p3]  # nearly axis-aligned already
+    chv, cvh = clips(hv), clips(vh)
+    return hv if (chv <= cvh and min_leg(hv) >= 8) else (vh if min_leg(vh) >= 8 else hv)
+
+
 # ------------------------------------------------------------------- svg
 
 def attr(name, value):
@@ -492,6 +543,11 @@ def evidence_attrs(ev: dict, prefix: str = "data-evidence") -> str:
 
 def generate(model, symbols, out_path, warnings):
     nodes: dict[str, Node] = {}
+    params_by_entity: dict[str, list] = {}
+    for p in model.get("parameters", []) or []:
+        attach = p.get("attach_to")
+        if attach:
+            params_by_entity.setdefault(attach, []).append(p)
     for e in model["entities"]:
         nodes[e["id"]] = Node(e["id"], e["label"], e.get("type", ""),
                               e.get("evidence", {}),
@@ -499,6 +555,16 @@ def generate(model, symbols, out_path, warnings):
         nodes[e["id"]].kind = e.get("kind", "other")
         nodes[e["id"]].step = str(e.get("step") or "")
         nodes[e["id"]].lane = float(e.get("lane", 0))
+        nodes[e["id"]].params = []
+        for p in params_by_entity.get(e["id"], []):
+            value = str(p.get("value", ""))
+            unit = str(p.get("unit", "") or "")
+            text = f"{value} {unit}".strip()
+            if p.get("label"):
+                text = f"{p['label']}: {text}"
+            nodes[e["id"]].params.append({"text": text, "value": value, "unit": unit,
+                                          "label": p.get("label", ""),
+                                          "evidence": p.get("evidence", {})})
         nodes[e["id"]].measure()
         if shape_for(nodes[e["id"]].kind) == "circle":
             d = max(nodes[e["id"]].w, nodes[e["id"]].h)
@@ -700,17 +766,32 @@ def generate(model, symbols, out_path, warnings):
                         and nodes[dst].cx < nodes[src].cx)
             long_return = (src in nodes and dst in nodes and spec.get("end")
                            and nodes[src].cy > nodes[dst].cy + RANK_VGAP / 2)
+            diagonal = (src in nodes and dst in nodes
+                        and nodes[src].rank != nodes[dst].rank
+                        and nodes[src].lane != nodes[dst].lane
+                        and not backward)
             routed = (backward_loop_path(nodes[src], nodes[dst], nodes, width)
                       if long_return else None)
-            p0, p1, p2, p3 = routed or edge_path(sb, db, backward)
-            # shorten end so the marker sits at the border, not inside the node
-            pe = shorten(p0, p3, ARROW_SHORTEN)
-            d_attr = (f'M {fmt_float(p0[0])},{fmt_float(p0[1])} '
-                      f'C {fmt_float(p1[0])},{fmt_float(p1[1])} '
-                      f'{fmt_float(p2[0])},{fmt_float(p2[1])} '
-                      f'{fmt_float(pe[0])},{fmt_float(pe[1])}')
-            mid = cubic_mid(p0, p1, p2, p3)
-            p_start, p_end = p0, pe
+            if routed is None and diagonal:
+                pts = orthogonal_path(nodes[src], nodes[dst], nodes, backward)
+                pe = shorten(pts[0], pts[-1], ARROW_SHORTEN)
+                pts = pts[:-1] + [pe]
+                d_attr = " ".join(
+                    (f'M {fmt_float(pts[0][0])},{fmt_float(pts[0][1])}' if i == 0
+                     else f'L {fmt_float(x)},{fmt_float(y)}')
+                    for i, (x, y) in enumerate(pts))
+                mid = pts[len(pts) // 2]
+                p_start, p_end = pts[0], pts[-1]
+            else:
+                p0, p1, p2, p3 = routed or edge_path(sb, db, backward)
+                # shorten end so the marker sits at the border, not inside the node
+                pe = shorten(p0, p3, ARROW_SHORTEN)
+                d_attr = (f'M {fmt_float(p0[0])},{fmt_float(p0[1])} '
+                          f'C {fmt_float(p1[0])},{fmt_float(p1[1])} '
+                          f'{fmt_float(p2[0])},{fmt_float(p2[1])} '
+                          f'{fmt_float(pe[0])},{fmt_float(pe[1])}')
+                mid = cubic_mid(p0, p1, p2, p3)
+                p_start, p_end = p0, pe
 
         line_style = spec["line"]
         if direction == "unknown" or not r.get("direct", True):
@@ -782,6 +863,18 @@ def generate(model, symbols, out_path, warnings):
             s.append(f'<text x="{fmt_float(n.cx)}" y="{fmt_float(ty - 1)}" '
                      f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
                      f'text-anchor="middle" fill="{C_SUB}">{escape(n.etype)}</text>')
+            ty += F_SUB + 4.0
+        for p in n.params:
+            s.append(f'<g id="param-{sanitize_id(eid)}-{sanitize_id(p["label"] or p["value"])}"'
+                     + attr("data-param-value", p["value"])
+                     + attr("data-param-unit", p["unit"])
+                     + attr("data-param-label", p["label"])
+                     + evidence_attrs(p.get("evidence", {})) + '>')
+            s.append(f'<text x="{fmt_float(n.cx)}" y="{fmt_float(ty)}" '
+                     f'font-family="{FONT_STACK}" font-size="{fmt_float(F_SUB)}" '
+                     f'text-anchor="middle" fill="#0B7285">{escape(p["text"])}</text>')
+            s.append('</g>')
+            ty += F_SUB + 2.5
         s.append('</g>')
 
     # ----------------------------------------------------------- title
@@ -976,19 +1069,34 @@ def render_chart(model: dict, out_svg: str, dpi: int, warnings: list) -> dict:
         points = ser.get("points") or []
         x_labels = ser.get("x_labels") or [str(i + 1) for i in range(len(points))]
         sname = ser.get("series") or f"series {si + 1}"
+        if ser.get("n"):
+            sname = f"{sname} (n={ser['n']})"
         color = ser.get("color") or palette[si % len(palette)]
+        errors = ser.get("error")
+        sig = ser.get("significance")
         xs = list(range(len(points)))
         if chart_type == "line":
             ax.plot(xs, points, marker="o", color=color, label=sname)
+            if errors:
+                ax.errorbar(xs, points, yerr=errors, fmt="none", ecolor=color,
+                            capsize=3, elinewidth=1)
         elif chart_type == "scatter":
             ax.scatter(xs, points, color=color, label=sname)
+            if errors:
+                ax.errorbar(xs, points, yerr=errors, fmt="none", ecolor=color,
+                            capsize=3, elinewidth=1)
         else:  # bar (grouped when multiple series)
             offset = (si - (len(data) - 1) / 2.0) * 0.35
             bar_w = 0.7 / max(1, len(data))
             ax.bar([x + offset for x in xs], points, width=bar_w,
+                   yerr=errors, capsize=3, error_kw={"elinewidth": 1},
                    color=color, label=sname)
             for x, v in zip(xs, points):
                 ax.text(x + offset, v, f"{v:g}", ha="center", va="bottom", fontsize=8)
+                if sig and sig[x] not in (None, ""):
+                    ax.text(x + offset, v + (errors[x] if errors else 0),
+                            f"{sig[x]}", ha="center", va="bottom", fontsize=9,
+                            color="#111827")
 
     # leave >=18% headroom above the peak so value labels are not clipped
     ymax = ax.get_ylim()[1]
