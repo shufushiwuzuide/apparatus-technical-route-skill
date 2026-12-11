@@ -177,6 +177,7 @@ def load_model(path: str) -> dict:
     model.setdefault("canvas_height", None)
     model.setdefault("chart_type", "")
     model.setdefault("data_encoding", [])
+    model.setdefault("parameters", [])
     model.setdefault("x_axis_label", "")
     model.setdefault("y_axis_label", "")
     for e in model["entities"]:
@@ -185,6 +186,12 @@ def load_model(path: str) -> dict:
         e.setdefault("kind", "other")
         e.setdefault("step", "")
         e.setdefault("label", e.get("id", ""))
+    for p in model["parameters"]:
+        p["evidence"] = _norm_evidence(p.get("evidence"))
+        p.setdefault("label", "")
+        p.setdefault("value", "")
+        p.setdefault("unit", "")
+        p.setdefault("attach_to", "")
     for r in model["relations"]:
         r["evidence"] = _norm_evidence(r.get("evidence"))
         r["data_evidence"] = _norm_evidence(r.get("data_evidence"))
@@ -377,10 +384,53 @@ def check_model(model: dict, symbols: dict) -> list[dict]:
             findings.append({"severity": "warn", "code": "chart_data_no_evidence",
                              "detail": f"data_encoding[{i}] values are not traceable to the material "
                                        "(add quote/locator/source)"})
+        # optional statistical annotations: error bars, sample size, significance
+        err = ser.get("error")
+        if err is not None:
+            if not isinstance(err, list) or len(err) != len(pts) or \
+                    not all(isinstance(v, (int, float)) for v in err):
+                findings.append({"severity": "error", "code": "chart_error_mismatch",
+                                 "detail": f"data_encoding[{i}].error must be a numeric list "
+                                           f"with one value per point"})
+        n = ser.get("n")
+        if n is not None and (not isinstance(n, int) or n <= 0):
+            findings.append({"severity": "error", "code": "chart_n_invalid",
+                             "detail": f"data_encoding[{i}].n must be a positive integer sample size"})
+        sig = ser.get("significance")
+        if sig is not None and (not isinstance(sig, list) or len(sig) != len(pts)):
+            findings.append({"severity": "error", "code": "chart_significance_mismatch",
+                             "detail": f"data_encoding[{i}].significance must be a list "
+                                       f"with one label per point"})
     if data_encoding and not chart_type:
         findings.append({"severity": "warn", "code": "data_encoding_without_chart_type",
                          "detail": "data_encoding is present but chart_type is empty; "
                                    "the data will not be drawn as a chart"})
+
+    # parameters: numeric/operating conditions bound to a component
+    for i, p in enumerate(model.get("parameters", []) or []):
+        attach = p.get("attach_to")
+        if not attach:
+            findings.append({"severity": "error", "code": "parameter_no_attach",
+                             "detail": f"parameters[{i}] has no attach_to entity id"})
+        elif attach not in ent_ids:
+            findings.append({"severity": "error", "code": "parameter_attach_invalid",
+                             "detail": f"parameters[{i}] attaches to unknown entity '{attach}'"})
+        val = str(p.get("value", "") or "")
+        if val and not str(p.get("evidence", {}).get("quote", "") or ""):
+            findings.append({"severity": "warn", "code": "parameter_no_evidence",
+                             "detail": f"parameters[{i}] value '{val}' has no source quote "
+                                       "(a number must be traceable to the material)"})
+        elif val:
+            quote = str(p.get("evidence", {}).get("quote", "") or "")
+            digits = "".join(ch for ch in val if ch.isdigit() or ch in ".-")
+            if digits and digits not in quote:
+                findings.append({"severity": "warn", "code": "parameter_value_not_verbatim",
+                                 "detail": f"parameters[{i}] value '{val}' is not verbatim in its quote; "
+                                           f"keep exact source precision"})
+        if val and not p.get("unit"):
+            findings.append({"severity": "warn", "code": "parameter_unit_missing",
+                             "detail": f"parameters[{i}] value '{val}' has no unit "
+                                       "(use '' only when dimensionless)"})
     return findings
 
 
