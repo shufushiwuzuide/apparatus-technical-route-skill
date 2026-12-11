@@ -34,7 +34,8 @@ export MPLCONFIGDIR=/app/work/.mpl     # 本地使用时任选可写目录
 4. **接口不猜测**。仅在来源明确时成对填写 `from_port`/`to_port`；只知一端也留空
    两端并记录缺失，不能捏造另一端。`connects` 只表示已证实的物理连接，不暗示流向。
 5. **步骤不自行编号**。保留材料编号 `1, 2a, 2b, ...`，同号并行分支用不同后缀。
-   主序列 `precedes` 的步骤必须递增，重复返工用 `recycle` 并保留失败条件。
+   主序列 `precedes` 的步骤必须递增，重复返工用 `recycle` 并保留失败条件；材料给出的
+   循环终止/结束条件用 `decision` 节点连到 `output`/结束实体表达，不自行补一个结束。
 6. **数值缺源不显示**。运行条件或测量值放在 `value_label`，须另有
    `data_evidence`（quote/locator/source 至少其一）；不得把设备位号中的数字当成工作参数。
    缺失不是零。
@@ -49,24 +50,26 @@ export MPLCONFIGDIR=/app/work/.mpl     # 本地使用时任选可写目录
 
 ## 执行流程
 
-### 1. 读取实际任务，尽早建立保底输出
+三步：**脚手架 → 建模型 → 一次跑完**。所有命令都在本仓库，Agent 不必记脚本顺序，
+也几乎不会漏跑导出或结果落盘。
 
-先查看 `/input/case.json` 的任务正文和 `output_contract`，找到并读取 task.md；
-列出 `/input` 中实际材料，读取 `environment/resources.yaml` 可用工具（若有）。
-先抽取任务要求的 `case_id`、图号/场景、目标格式、尺寸/分辨率/色彩、指定源文件和修改对象。
+### 1. 建立保底脚手架（一次）
+
+先查看 `/input/case.json` 任务正文与 `output_contract`、读取 task.md；列出 `/input`
+实际材料、读取 `environment/resources.yaml`（若有）。抽取任务要求的 `case_id`、图号/场景、
+目标格式、尺寸/分辨率/色彩、指定源文件与修改对象。
 
 ```bash
 mkdir -p /app/work /app/output
 find /input -maxdepth 3 -type f -print
 sed -n '1,260p' /input/task.md       # 路径以实际发现为准
-python "$SKILL/scripts/init_result.py" \
-  --case /input/case.json --work /app/work --output /app/output
+python "$SKILL/run.py" --case /input/case.json --out /app/output
 ```
 
-`init_result.py` 仅创建可更新的结构化工单，不推断 `case_id`。读不到 `case_id`
-就诚实使用 `case_id: null`，不要编造。追加 `sources`、各元素来源定位、
-`uncertainties`、`artifacts`、`change_log`、`validation`、`export_checks`；
-`output_contract` 原始字段都必须保留。
+`run.py`（无 `--model`）立即写出：镜像全部 `output_contract` 字段的 `result.json` 骨架、
+`materials.json` 材料清单、`review_checklist.json`。中途任何一步失败，也已有结构正确的
+保底结果。读不到 `case_id` 就诚实用 `case_id: null`，不编造；`output_contract` 原始字段
+逐字保留。
 
 ### 2. 建立可定位的材料清单
 
@@ -81,10 +84,14 @@ python "$SKILL/scripts/parse_sources.py" \
 ```
 
 解析器只建立 sha256、页码/行号与提取结果清单；Agent 仍须阅读正文、方法段、装置说明、
-图题和标注，建立“实体—接口—连接/流向—步骤—条件—阶段”的提取表。任何图中的数值
-均回到原始数据/文本，不从别人的图反推精确值。任务要求**数据图表**时，用顶层
-`chart_type`（bar/line/scatter）与 `data_encoding`（每系列 `points`/`x_labels`/`evidence`）
-填进模型，逐字保留精度并绑定来源；本 Skill 只画给定数据，不做拟合或统计。
+图题和标注，建立“实体—接口—连接/流向—步骤—条件—阶段”的提取表。**提取完整性优先**：
+装置清单里的每个部件（名称、数量、位号、角色）都要有实体，同型多台保留各自 id；
+每条有源依据的连接（物料/能量/信息/控制/机械）都成边并标方向；**无任何连接的部件也要
+保留为 `standalone`，不能因没有连线就删掉**；回流/废料要落在材料明确给出的专用出口，
+不因“看着通”就补一条。任何图中的数值均回到原始数据/文本，不从别人的图反推精确值。
+任务要求**数据图表**时，用顶层 `chart_type`（bar/line/scatter）与 `data_encoding`
+（每系列 `points`/`x_labels`/`evidence`）填进模型，逐字保留精度并绑定来源；本 Skill 只画
+给定数据，不做拟合或统计。
 
 详细边界见 [references/scenario-playbooks.md](references/scenario-playbooks.md) 与
 [references/model-schema.md](references/model-schema.md)。
@@ -101,11 +108,15 @@ sample/other)/`step`/`lane`/`evidence`；每条关系 `from`/`to`/`type`/`direct
 `direct`/`from_port`/`to_port`/`value_label`/`evidence`(+`data_evidence` 当有数值时)；每个组
 `label`/`kind`(zone/stage/apparatus/subunit)/`members`/`evidence`，技术路线的**阶段**还要填
 `goal`/`method`/`inputs`/`outputs`（阶段目标、方法手段、输入、输出，缺来源留空不补造）；装置复杂
-区域用顶层 `insets[]` 填 `id`/`label`/`focus`(要放大的实体)/`evidence` 表示**局部放大**。任务要求
-**数据图表**时再填 `chart_type`(bar/line/scatter) 与 `data_encoding[]`（每系列 `series`/`points`/
-`x_labels`/`evidence`，点值逐字来自材料，`x_axis_label`/`y_axis_label` 可选）；不要从零
-手写，直接在骨架里改，能显著减少漏填字段。详见 [references/model-schema.md](references/model-schema.md)
-与 [references/symbol-conventions.md](references/symbol-conventions.md)。最小装置片段：
+区域用顶层 `insets[]` 填 `id`/`label`/`focus`(要放大的实体)/`evidence` 表示**局部放大**。
+材料给出的**部件数值**（流量/温度/体积/浓度等）用顶层 `parameters[]` 填
+`{id,label,value,unit,attach_to,evidence}`，渲染到对应部件框内，数值+单位逐字来自材料
+（quote 须含该数值，缺源不显示）。任务要求**数据图表**时再填 `chart_type`(bar/line/scatter) 与
+`data_encoding[]`（每系列 `series`/`points`/`x_labels`/`evidence`，点值逐字来自材料，
+`x_axis_label`/`y_axis_label` 可选；有误差/显著性/样本量时填可选 `error`/`significance`/`n`）；
+不要从零手写，直接在骨架里改，能显著减少漏填字段。详见
+[references/model-schema.md](references/model-schema.md) 与
+[references/symbol-conventions.md](references/symbol-conventions.md)。最小装置片段：
 
 ```json
 {
@@ -132,83 +143,51 @@ decision/milestone` 和 `groups[].kind: stage`。布局上可用数值 `lane` �
 python "$SKILL/scripts/model_check.py" /app/work/model.json --out /app/work/model-check.json
 ```
 
-无 error 才进入渲染。`dangling_endpoint`、`incomplete_port_pair`、
-`step_order_inversion`、`duplicate_step_number` 是 error，必须解决；缺来源证据
-（`*_no_evidence`）只是 warning，补 quote/locator/source 即可，不阻塞渲染。
+（`run.py` 第 3 步会自动再跑一次校验；这里先自查更省预算。）无 error 才进入渲染。
+`dangling_endpoint`、`incomplete_port_pair`、`step_order_inversion`、
+`duplicate_step_number` 是 error，必须解决；缺来源证据（`*_no_evidence`）只是 warning，
+补 quote/locator/source 即可，不阻塞渲染。
 未知流向设 `direction: "unknown"` 且线型虚线+`?`；不能合理猜测。
 冲突原文并列记录，不合成为一条边。需要拆分或合并的多个真实部件保留各自 id，
 不因为同名“反应器/样本”误合并。
 
-### 4. 渲染真实分层 SVG，并一次导出 PNG/PDF/PPTX
+### 4. 一次跑完：校验 → 渲染导出 → 回读 → 结果落盘
 
 ```bash
-python "$SKILL/scripts/make_schematic.py" /app/work/model.json \
-  -o /app/output/figure.svg --export --pptx --dpi 300 --report /app/work/render.json
+python "$SKILL/run.py" --case /input/case.json --out /app/output \
+  --model /app/work/model.json --reviewed
 ```
 
-`--export` 在同一次运行里用真实后端导出 PNG（300 dpi）与 PDF；`--pptx` 追加可编辑
-PPTX 镜像（python-pptx 可用时）。模型含 `chart_type`+`data_encoding` 时，同一条命令
-走数据图表路径，直接产出可编辑 SVG、PNG 和矢量 PDF。几何与图表均由模型计算；不要在
-脚本外手工写一张无法复跑的 SVG。节点、边、组和图例为独立 SVG 组，携带 `data-entity-id`、
-`data-relation-id`、`data-from`、`data-to`、`data-from_port`/`data-to_port`、`data-step`、
-流类型和来源属性；完整 model 同时嵌入 `<metadata id="model-embed">`，使 SVG 自包含、
-可据此复跑。SVG 使用矢量文本，字体族可编辑。长回流/控制线绕走中间节点；
-框、箭头和流颜色共享同一符号定义。
+`run.py`（带 `--model`）在**一次调用**里完成整条链，Agent 不必再分别执行多个脚本：
 
-### 5. 回读 SVG 并实际目检
+1. `model_check.py` 画前校验——结构性 error（悬空端点、接口不配对、步骤倒序/断号、
+   非法方向、chart 点值非数值）阻塞，缺来源证据只是 warning；
+2. `make_schematic.py --export --pptx` 一次产出分层可编辑 `figure.svg` + PNG（300 dpi）
+   + 矢量 PDF（+ 可编辑 PPTX）；模型含 `chart_type`+`data_encoding` 时同一条命令走图表
+   路径。节点、边、组、图例为独立 `<g>` 层，携带 `data-entity-id`/`data-relation-id`/
+   `data-from`/`data-to`/`data-from_port`/`data-to_port`/`data-step`/流向颜色与来源属性，
+   完整 model 嵌入 `<metadata id="model-embed">`（SVG 自包含、可复跑）；
+3. `verify_svg.py` 重新解析磁盘 SVG 做**非阻塞审计**，写到 `/app/output/verify.json`
+   （实体/关系覆盖、from/to 与端标、箭头尖端几何方向、实线/虚线、流颜色、图例、
+   组框成员/非成员、步骤、接口与值字段、文字适配与重叠、嵌入模型与源模型一致性）；
+4. 自动写满 `result.json`：`case_id` + 全部 `output_contract` 字段 + 真实产物路径 +
+   诚实 status + sources + uncertainty + change_records，并生成 `entity-relation-table.md`；
+5. `check_result.py` 独立复核契约字段与产物路径。
 
-```bash
-python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure.svg \
-  --out /app/output/verify.json
-```
+改模型后**重跑同一条命令**即可，不要手动改动 SVG/PNG 或 result 造成失同步。几何/导出
+发现写在 verify.json，属审计提示，不代表科学判断——最终正确性由评审对照材料决定。
 
-验证器重新解析磁盘上的 SVG，逐项比对：实体/关系覆盖；from/to 和端标；
-箭头尖端相对两个节点的几何距离；实线/虚线；流颜色；图例种类；组框成员/非成员；
-步骤数据显示；接口与值字段；文字适配和重叠；以及 `<metadata id="model-embed">` 里的
-完整模型是否与源模型一致（复跑闭环）。图表路径则核对可编辑 `<text>` 与嵌入模型。
-**验证器不是新材料事实的裁判**：仍要逐条拿模型回原文检查，并实际打开导出图确认可读性。
+**实际目检（关键，不要跳过）**：`--reviewed` 表示你已打开 PNG 逐项核对——部件名称与数量、
+连接方向、步骤编号、图例颜色线型、有无断头/反向/溢出、数据值与刻度、废料出口与回流。
+核对通过才加 `--reviewed`；发现问题就改 model 再重跑。warn 必须有解释或修复。
 
-- 图例和视觉线型不对应：更新模型类型，不能只换文字。
-- 有箭头但反向：检查 `from/to` 和 `direction`，不要靠换图例子掩饰。
-- 断头线、丢失部件、并行支路错误：回到来源和模型，不现场补图。
-- 太挤、长回流穿过节点：调整画布/泳道后重新生成并回读。
-- 任何 fail：解决后重跑。warn 必须有解释、人工影响判断或修复。
+失败分类：**材料缺失**、`不确定/待确认`、**运行/导出失败**，分别记录，不得统称完成。
+`completed` 仅在任务要求的实体、关系、图例、源文件和目标导出件均产出、必要核验通过且
+目检后使用；部分产物注明缺失和人工确认事项。
 
-### 6. 导出检查（已有图最小修改时单独调用）
-
-生成路径里导出已在第 4 步的 `--export` 完成。仅当对**既有 SVG** 做最小就地编辑后需要
-单独重导出时，才独立调用：
-
-```bash
-python "$SKILL/scripts/export_svg.py" /app/output/figure.svg \
-  --outdir /app/output --dpi 300 --pdf
-```
-
-同一命令按 cairosvg、可用浏览器、matplotlib、PIL 次序真实尝试导出，
-并在 `export.json` 记录实际 backend、失败降级、尺寸、颜色模式和 PDF 字体嵌入。
-`cairosvg`可选用 `python3 -m pip install cairosvg`，仅在确有必要时安装。
-matplotlib 后端支持所有彩色箭头与双向端标、虚线、CJK 字体选择和可检索矢量文本；
-PIL 仅作最后 PNG 回退。不要用文件名推断导出成功，也不要把截图当作源文件。
-
-打开 PNG 检查文字、箭头、色标/图例、回流、分流/合流、废料出口、画布和分辨率。
-PDF 首选 Cairo/browser 矢量后端；确认字体不丢中文、矢量元素没有被无意整页栅格化。
-报告中写明实际 RGBA/RGB、实际 DPI 和任一后端限制。
-
-### 7. 结构化结果与修改记录
-
-最终 `result.json` 必须：镜像一个原始 `output_contract`；带正确 `case_id` 和诚实
-status；列出实际 `figure.svg`、PNG/PDF、`model.json`、来源清单、核验/导出报告；
-为每个关键元素保留定位、版本或源 sha256；列明用户修改与保留结果。以真实路径和报告
-更新工单，不能只写文字描述代替图稿。
-
-```bash
-python "$SKILL/scripts/check_result.py" \
-  --case /input/case.json --result /app/output/result.json
-```
-
-失败分类：**材料缺失**、`不确定/待确认`、**运行/导出失败**，分别记录；不得统称完成。
-`completed` 仅在任务要求的实体、关系、图例、源文件和目标导出件均产出，且必要核验
-通过后使用。部分产物注明缺失和人工确认事项。
+导出后端说明：PNG/PDF 按 cairosvg → 可用浏览器 → matplotlib → PIL 次序真实尝试并记录
+实际 backend 与降级；`cairosvg` 可选装 `python3 -m pip install cairosvg`。不要用文件名
+推断导出成功，也不要把截图当作源文件。PDF 确认字体不丢中文、矢量未被整页栅格化。
 
 ## 已有图修改：先保存源，再最小修改
 
