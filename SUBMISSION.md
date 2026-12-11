@@ -14,26 +14,30 @@ SVG 读回来，核对箭头方向、端标、线型、图例和组框这些几�
 
 ## 实现方式
 
-流程分六步，全部由仓库内脚本完成：
+流程分两步，由**单入口 `run.py`** 驱动，Agent 不必记忆脚本顺序、也几乎不会漏跑导出或
+结果落盘：
+
+- `run.py --case … --out …`：先写保底 `result.json`（镜像全部 `output_contract` 字段）、
+  材料清单与复核清单；中途失败也留下结构正确的结果。
+- `run.py --case … --out … --model model.json --reviewed`：一次调用完成 画前校验 →
+  渲染导出 → SVG 回读 → 写满 result.json → 契约复核。
+
+各阶段职责：
 
 1. **建模**：从材料提取实体、接口、连接/流向、步骤、阶段，以及图表所需的
    `chart_type` + `data_encoding`，每一项附 `quote`/`locator`/`source`，写入 `model.json`。
 2. **画前校验**：`model_check.py` 在渲染前拦截悬空端点、断号或倒序的步骤、不完整的接口对、
-   无来源的数值、图表缺真实数据或点值不是数值这类问题。
+   非法方向、图表缺真实数据或点值非数值这类结构问题（缺来源证据只警告、不阻塞）。
 3. **渲染与导出**：`make_schematic.py --export --pptx` 一次产出分层 SVG（节点、边、组、
    图例、阶段信息、局部放大各自成层，带 data-* 证据属性）、PNG（300 dpi）、矢量 PDF 和
    可编辑 PPTX；完整模型写入 `<metadata id="model-embed">`，使 SVG 自含可复跑信息。
 4. **回读**：`verify_svg.py` 重新打开磁盘上的 SVG，核对实体/关系覆盖、箭头尖端几何方向、
    线型与流向颜色、图例、组框成员与非成员、步骤、接口与数值字段、文字是否越界或重叠，
-   以及嵌入模型与源模型是否一致。
+   以及嵌入模型与源模型是否一致（非阻塞审计，写 verify.json）。
 5. **就地编辑**：`edit_svg.py` 对已有 SVG 做改标签、改色、删元素、加文字标注这类最小修改，
    未改动的部分逐字节保留，并记录修改前后的 sha256。
 6. **结果落盘**：`result.json` 保留 `case_id` 与 `output_contract` 全部字段，附加
-   sources/uncertainty/change_records，登记各产物路径。
-
-工程上还做了三件事：`init_result.py` 在任何绘制之前先写一份契约形状完整的保底 `result.json`，
-中途失败也能留下结构正确的结果；`check_result.py` 独立核对契约字段是否填齐、声明的文件是否
-真实存在；`parse_sources.py` 为材料建立 sha256 与定位索引，让引用可核对。
+   sources/uncertainty/change_records，登记各产物路径；`check_result.py` 独立复核。
 
 ## 效果与验证
 
