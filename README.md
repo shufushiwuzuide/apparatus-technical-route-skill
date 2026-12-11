@@ -36,17 +36,19 @@ compartment/membrane` 渲染为整幅宽度的横向区室带，通路按 rank �
 
 ## 安装与运行
 
-该仓库按 Agent Skill 组织，实际评审时安装到 `/skills/weekly-skill`：
+该仓库按 Agent Skill 组织，实际评审时安装到 `/skills/weekly-skill`。**单入口 `run.py`**
+一次跑完整条链，Agent 不必逐个调用脚本：
 
 ```bash
 export SKILL=/skills/weekly-skill
-python "$SKILL/scripts/model_check.py" /app/work/model.json --out /app/work/model-check.json
-python "$SKILL/scripts/make_schematic.py" /app/work/model.json -o /app/output/figure.svg
-python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure.svg \
-  --out /app/output/verify.json
-python "$SKILL/scripts/export_svg.py" /app/output/figure.svg \
-  --outdir /app/output --dpi 300 --pdf
+python "$SKILL/run.py" --case /input/case.json --out /app/output        # 保底脚手架
+# ...在 /app/work/model.json 里填写模型后...
+python "$SKILL/run.py" --case /input/case.json --out /app/output \
+  --model /app/work/model.json --reviewed                              # 校验+渲染导出+回读+结果
 ```
+
+`run.py` 内部按序调用 `model_check.py` → `make_schematic.py --export --pptx` →
+`verify_svg.py` → 写满 `result.json` → `check_result.py`。各脚本也可单独调用：
 
 完整流程见 [SKILL.md](SKILL.md)。无安装包依赖的解析、校验、SVG 生成和回读仅使用
 Python 3 标准库。优先使用实际存在的 CairoSVG/浏览器；无这些后端时，matplotlib
@@ -68,6 +70,7 @@ python3 -m pip install pypdfium2  # 仅在确需该 PDF 渲染后端时安装
 | `references/symbol-conventions.md` | 视觉语义及流/图例审计 |
 | `references/scenario-playbooks.md` | 装置、流程、技术路线、chart 和编辑边界 |
 | `references/output-schema.md` | `case_id`、来源、状态、不确定性和契约字段 |
+| `run.py` | 单入口：脚手架 → 校验 → 渲染导出 → 回读 → result.json → 契约复核 |
 | `scripts/parse_sources.py` | 原始文本/PDF 的 sha256 与页/行级材料索引 |
 | `scripts/init_result.py`, `check_result.py` | `output_contract` 对应结构化工单及校验 |
 | `scripts/model_check.py`, `schematic_lib.py` | 画前语义/结构约束 |
