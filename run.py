@@ -142,12 +142,20 @@ def build_entity_table(model: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
-def build_uncertainty(cid, mc_rep, verify_rep, artifacts_ok):
+def build_uncertainty(cid, mc_rep, verify_rep, artifacts_ok, model_uncertainties=None):
     """三类不确定性：material_missing / cannot_judge / run_failed 分别说明。"""
     out = []
     if cid is None:
         out.append({"category": "material_missing",
                     "note": "no explicit case identifier in input"})
+    # 模型层标注的不确定性（如材料缺失、接口留空、方向未知）原样带入；
+    # 未显式给 category 的归 cannot_judge，不丢弃 Agent 已标注的内容。
+    for u in (model_uncertainties or []):
+        if isinstance(u, dict):
+            out.append({"category": u.get("category") or "cannot_judge",
+                        "note": u.get("note") or u.get("detail") or u.get("reason") or str(u)})
+        elif isinstance(u, str):
+            out.append({"category": "cannot_judge", "note": u})
     for f in ((mc_rep or {}).get("findings") or []):
         if isinstance(f, dict) and f.get("severity") == "warn":
             out.append({"category": "cannot_judge",
@@ -339,7 +347,8 @@ def render(args):
     result["uncertainty"] = build_uncertainty(
         cid, mc_rep, verify_rep,
         artifacts_ok=(os.path.isfile(svg) and os.path.isfile(png)
-                      and os.path.isfile(pdf)))
+                      and os.path.isfile(pdf)),
+        model_uncertainties=model.get("uncertainties"))
     if status == "partial" and not args.reviewed:
         result["uncertainty"].append({"category": "cannot_judge",
                                       "note": "--reviewed not set; visual inspection against source not yet attested"})
