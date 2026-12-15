@@ -193,6 +193,10 @@ python "$SKILL/run.py" --case /input/case.json --out /app/output \
 | `cannot_judge` | model_check/verify 的 warn：方向未知、证据缺失、文字重叠、图例/数据不能完全核对、未目检 |
 | `run_failed` | model_check 结构性 error 阻塞、SVG/PNG/PDF 未产出、verify 回读失败、导出失败 |
 
+建 `model.json` 时把材料缺失、接口留空、方向未知等标入 `uncertainties`（每项可带 `category`，
+缺省按 `cannot_judge`）；`run.py` 渲染时把 `model.json` 的 `uncertainties` **原样并入**
+`result.json` 的 `uncertainty`，不丢弃 Agent 已标注的内容。
+
 `completed` 仅在任务要求的实体、关系、图例、源文件和目标导出件均产出、必要核验通过且
 目检后使用；部分产物注明缺失和人工确认事项，不因保守声明把失败写成「已完成」。
 
