@@ -27,6 +27,16 @@
 - pass/fail 条件，其中 fail 通过回流到步骤 1；
 - 图中可见的步骤前缀与 `precedes` 递增校验。
 
+## `biological-pathway/`（figure03 生物来源）
+
+区室带 + 基因椭圆/复合物六边形/小分子圆形：生物实体的相互作用（activates/inhibits/binds/
+transports）与区室（membrane/cytosol/nucleus）表达，不套实验装置类别。
+
+## `synthetic-chart/`（数据图表接口）
+
+`chart_type` + `data_encoding`（bar/line/scatter）的接口夹具：点值/误差/显著性/样本量与来源
+绑定，只画给定数据，不做拟合。
+
 ## 运行
 
 仓库根目录：
