@@ -76,7 +76,7 @@ def contract_keys(case: dict) -> list[str]:
     return out or list(DEFAULT_CONTRACT)
 
 
-def extract_case_id(case: dict) -> str | None:
+def extract_case_id(case: dict, source_path: str | None = None) -> str | None:
     for key in ("case_id", "caseId", "id", "caseID"):
         v = case.get(key)
         if isinstance(v, str) and v:
@@ -84,6 +84,11 @@ def extract_case_id(case: dict) -> str | None:
     for k, v in case.items():
         if isinstance(v, str) and v and k.lower().endswith(("_id", "id")):
             return v
+    # last resort: the input file name is a real, checkable identifier; never invent one
+    if source_path:
+        stem = os.path.splitext(os.path.basename(source_path))[0]
+        if stem and stem.lower() not in ("case", "input", "model", "casedata"):
+            return stem
     return None
 
 
@@ -137,6 +142,29 @@ def build_entity_table(model: dict) -> str:
     return "\n".join(lines) + "\n"
 
 
+def build_uncertainty(cid, mc_rep, verify_rep, artifacts_ok):
+    """三类不确定性：material_missing / cannot_judge / run_failed 分别说明。"""
+    out = []
+    if cid is None:
+        out.append({"category": "material_missing",
+                    "note": "no explicit case identifier in input"})
+    for f in ((mc_rep or {}).get("findings") or []):
+        if isinstance(f, dict) and f.get("severity") == "warn":
+            out.append({"category": "cannot_judge",
+                        "note": f"{f.get('code')}: {f.get('detail')}"})
+    for ch in ((verify_rep or {}).get("checks") or []):
+        if isinstance(ch, dict) and ch.get("status") == "warn":
+            out.append({"category": "cannot_judge",
+                        "note": f"{ch.get('check')}: {ch.get('detail')}"})
+    if (verify_rep or {}).get("fail_count"):
+        out.append({"category": "run_failed",
+                    "note": "verify_svg reported failures; see verify.json checks"})
+    if not artifacts_ok:
+        out.append({"category": "run_failed",
+                    "note": "one or more target artifacts (SVG/PNG/PDF) were not produced"})
+    return out
+
+
 def scaffold(args):
     """Phase 1: honest skeleton + manifest + checklist."""
     os.makedirs(args.out, exist_ok=True)
@@ -155,12 +183,18 @@ def scaffold(args):
             input_problem = f"case unreadable: {type(e).__name__}: {e}"
 
     keys = contract_keys(case)
-    cid = extract_case_id(case)
+    cid = extract_case_id(case, args.case)
     result = {"case_id": cid, "status": "running"}
     for k in keys:
         result.setdefault(k, None)
     result["sources"] = []
+    # 三类不确定性：材料缺失 / 无法判断 / 运行失败，分别说明（不统称「不确定」）
     result["uncertainty"] = []
+    if input_problem:
+        result["uncertainty"].append({"category": "material_missing", "note": input_problem})
+    if cid is None:
+        result["uncertainty"].append({"category": "material_missing",
+                                      "note": "no explicit case identifier in input"})
     null_reasons = {}
     for k in keys:
         null_reasons[k] = "not yet produced; fill model.json then rerun with --model"
@@ -215,11 +249,13 @@ def render(args):
         except (OSError, json.JSONDecodeError):
             pass
         keys = contract_keys(case)
-        result = {"case_id": extract_case_id(case), "status": "blocked"}
+        result = {"case_id": extract_case_id(case, args.case), "status": "blocked"}
         for k in keys:
             result.setdefault(k, None)
         result["sources"] = []
-        result["uncertainty"] = [{"item": "model_check", "reason": mc.stderr[-800:] or "validation errors"}]
+        result["uncertainty"] = [{"category": "run_failed",
+                                  "note": "model_check blocked rendering: " +
+                                          (mc.stderr[-400:] or "validation errors")}]
         result["change_records"] = [{"time": now_iso(), "step": "render",
                                      "action": "blocked by model_check", "detail": mc_rep}]
         with open(os.path.join(args.out, "result.json"), "w", encoding="utf-8") as f:
@@ -253,7 +289,7 @@ def render(args):
     except (OSError, json.JSONDecodeError):
         pass
     keys = contract_keys(case)
-    cid = extract_case_id(case)
+    cid = extract_case_id(case, args.case)
 
     png = os.path.join(args.out, "figure_300dpi.png")
     pdf = os.path.join(args.out, "figure.pdf")
@@ -288,6 +324,11 @@ def render(args):
 
     result = {"case_id": cid, "status": status}
     null_reasons = {}
+    if cid is None:
+        # honest: the input carries no identifier, and we do not invent one
+        null_reasons["case_id"] = (
+            "input %s has no case_id/caseId/id field; identifier intentionally left null"
+            % os.path.basename(args.case or ""))
     for k in keys:
         if k in mapping:
             result[k] = mapping[k]
@@ -295,12 +336,13 @@ def render(args):
             result[k] = None
             null_reasons[k] = "not a standard artifact field; fill from review if the case requires it"
     result["sources"] = collect_sources(model)
-    result["uncertainty"] = (verify_rep or {}).get("checks", []) \
-        if isinstance((verify_rep or {}).get("checks"), list) else []
+    result["uncertainty"] = build_uncertainty(
+        cid, mc_rep, verify_rep,
+        artifacts_ok=(os.path.isfile(svg) and os.path.isfile(png)
+                      and os.path.isfile(pdf)))
     if status == "partial" and not args.reviewed:
-        result["uncertainty"] = list(result["uncertainty"])
-        result["uncertainty"].append({"item": "reviewed", "reason":
-                                      "--reviewed not set; mark after visually inspecting the PNG"})
+        result["uncertainty"].append({"category": "cannot_judge",
+                                      "note": "--reviewed not set; visual inspection against source not yet attested"})
     result["null_reasons"] = null_reasons
     result["change_records"] = [
         {"time": now_iso(), "step": "render", "action": "run.py full pipeline",
@@ -344,3 +386,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
