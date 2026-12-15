@@ -48,3 +48,31 @@ SVG 读回来，核对箭头方向、端标、线型、图例和组框这些几�
 相对基础 Agent 的准确性与效率增益，应由平台在三案例、三重复的实测中得出。
 
 公开入口见 `GITHUB_URL.txt`；调用顺序、输入输出与失败处理见 `SKILL.md`。
+
+## 创新边界（相对已有方案）
+
+- **通用 LLM 直接画图**：把装置/路线当配图生成，部件名、接口、流向、步骤编号易与材料对不上，
+  且只有位图、文字不可选。本作品每个部件/连接/步骤/数值绑定 `quote`/`locator`/`source`，
+  装置、流向、步骤、阶段各自有独立语法与显式方向，接口成对校验、缺一端不捏造。
+- **裸 matplotlib / Graphviz 脚本**：能画节点边，但实体与接口靠人工抽取，无画前校验与回读。
+  本作品以 `model.json` 为唯一图源，`model_check.py` 画前拦截悬空端点/接口不配对/步骤倒序/图表
+  缺数据，`verify_svg.py` 回读箭头尖端几何、线型、流向颜色、图例与组框，SVG 内嵌完整模型可复跑。
+- **BioRender / PPT / Illustrator 等交互工具**：易用但多为位图或私有工程，文字易路径化、批量
+  一致性靠人工逐图核对。本作品输出分层可编辑 SVG（`<text>` 不路径化、id 与 `data-*` 对应模型）
+  + 矢量 PDF + 300-dpi PNG + 可编辑 PPTX。
+- **相邻课题**：本课题只负责装置结构、步骤顺序、材料流向与技术路线图；数据分析与数值拟合、
+  论文排版与期刊投稿格式、海报与艺术插画由相邻课题承担，本作品不做这些，也不判断实验方案本身
+  的科学合理性。
+
+## 依赖与安装
+
+Python 3 + `matplotlib`（本作品在 `matplotlib 3.11.2` 验证，其他 3.x 兼容）；`cairosvg` 与
+`python-pptx` 可选——缺省时 SVG/PNG/PDF 按 cairosvg → 浏览器 → matplotlib → PIL 次序降级导出、
+PPTX 跳过，均在 export.json 记录实际 backend 与降级原因。平台未预装且允许时
+`python -m pip install matplotlib`；缺失依赖记 `run_failed`，不伪造成功。
+
+## 三类不确定性
+
+`result.json` 的 `uncertainty` 每条带 `category`，按题面三类**分别**说明：`material_missing`
+（材料/案例缺失或不可读、无 case_id）、`cannot_judge`（方向未知、证据缺失、文字重叠、未目检等
+可降级问题）、`run_failed`（校验阻塞、SVG/PNG/PDF 未产出、回读失败、导出失败）。详见 `SKILL.md`。
