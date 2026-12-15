@@ -42,17 +42,20 @@ transports）与区室（membrane/cytosol/nucleus）表达，不套实验装置�
 仓库根目录：
 
 ```bash
+mkdir -p smoke_work/ap-example
 python scripts/model_check.py examples/apparatus-loop/model.json \
-  --out examples/apparatus-loop/model-check.json
+  --out smoke_work/ap-example/model-check.json
 python scripts/make_schematic.py examples/apparatus-loop/model.json \
-  -o examples/apparatus-loop/figure.svg
+  -o smoke_work/ap-example/figure.svg
 python scripts/verify_svg.py examples/apparatus-loop/model.json \
-  examples/apparatus-loop/figure.svg --out examples/apparatus-loop/verify.json
-python scripts/export_svg.py examples/apparatus-loop/figure.svg \
-  --outdir examples/apparatus-loop/exports
+  smoke_work/ap-example/figure.svg --out smoke_work/ap-example/verify.json
+python scripts/export_svg.py smoke_work/ap-example/figure.svg \
+  --outdir smoke_work/ap-example/exports
 ```
 
-将路径替换为 `examples/technical-route` 可运行第二个例子。也可以完整执行：
+产物写在 `smoke_work/`（临时工作区），不污染 `examples/`。将路径替换为
+`examples/technical-route`（或 `examples/biological-pathway`、`examples/synthetic-chart`）
+可运行其余例子。也可以完整执行：
 
 ```bash
 python scripts/smoke_test.py
