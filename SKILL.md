@@ -146,7 +146,8 @@ python "$SKILL/scripts/model_check.py" /app/work/model.json --out /app/work/mode
 （`run.py` 第 3 步会自动再跑一次校验；这里先自查更省预算。）无 error 才进入渲染。
 `dangling_endpoint`、`incomplete_port_pair`、`step_order_inversion`、
 `duplicate_step_number` 是 error，必须解决；缺来源证据（`*_no_evidence`）只是 warning，
-补 quote/locator/source 即可，不阻塞渲染。
+补 `quote` 或 `locator`（能定位到材料；`source` 是补充）即可，不阻塞渲染。正确性由评审
+对照材料判断，不是逐字引文匹配。
 未知流向设 `direction: "unknown"` 且线型虚线+`?`；不能合理猜测。
 冲突原文并列记录，不合成为一条边。需要拆分或合并的多个真实部件保留各自 id，
 不因为同名“反应器/样本”误合并。
@@ -181,9 +182,19 @@ python "$SKILL/run.py" --case /input/case.json --out /app/output \
 连接方向、步骤编号、图例颜色线型、有无断头/反向/溢出、数据值与刻度、废料出口与回流。
 核对通过才加 `--reviewed`；发现问题就改 model 再重跑。warn 必须有解释或修复。
 
-失败分类：**材料缺失**、`不确定/待确认`、**运行/导出失败**，分别记录，不得统称完成。
+## 三类不确定性（材料缺失 / 无法判断 / 运行失败分别说明）
+
+`result.json` 的 `uncertainty` 每条必须带 `category`，按题面三类**分别**说明，不得混为
+一条笼统的「不确定」；`run.py` 已按此自动组装：
+
+| category | 适用 |
+|-|-|
+| `material_missing` | 输入 case/材料不可读或缺失、无 case_id（`run.py scaffold` 自动填） |
+| `cannot_judge` | model_check/verify 的 warn：方向未知、证据缺失、文字重叠、图例/数据不能完全核对、未目检 |
+| `run_failed` | model_check 结构性 error 阻塞、SVG/PNG/PDF 未产出、verify 回读失败、导出失败 |
+
 `completed` 仅在任务要求的实体、关系、图例、源文件和目标导出件均产出、必要核验通过且
-目检后使用；部分产物注明缺失和人工确认事项。
+目检后使用；部分产物注明缺失和人工确认事项，不因保守声明把失败写成「已完成」。
 
 导出后端说明：PNG/PDF 按 cairosvg → 可用浏览器 → matplotlib → PIL 次序真实尝试并记录
 实际 backend 与降级；`cairosvg` 可选装 `python3 -m pip install cairosvg`。不要用文件名
@@ -226,9 +237,10 @@ python "$SKILL/scripts/verify_svg.py" /app/work/model.json /app/output/figure_ed
 
 ## 最小示例与回归测试
 
-三个**明确标注为 synthetic interface fixtures** 的示例位于 `examples/`：一个装置
+四个**明确标注为 synthetic interface fixtures** 的示例位于 `examples/`：一个装置
 回流与控制回路、一个阶段化技术路线、一个生物信号通路（figure03 生物来源：区室带 +
-基因椭圆/复合物六边形/小分子圆形等形状）。它们不是平台官方案例或科学方案，不能作为真实条件
+基因椭圆/复合物六边形/小分子圆形等形状）、一个数据图表（synthetic-chart：bar/line/scatter
+与 `data_encoding` 的接口夹具）。它们不是平台官方案例或科学方案，不能作为真实条件
 引用。生成图前运行：
 
 ```bash
