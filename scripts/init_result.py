@@ -140,7 +140,13 @@ def main():
         if k not in result:  # must not overwrite resolved case_id or running status
             result[k] = None
     result["sources"] = []
+    # 材料缺失 / 无法判断 / 运行失败分别说明；init 阶段先保底 material_missing
     result["uncertainty"] = []
+    if input_problem:
+        result["uncertainty"].append({"category": "material_missing", "note": input_problem})
+    if case_id is None:
+        result["uncertainty"].append({"category": "material_missing",
+                                      "note": "no explicit case identifier in input"})
 
     null_reasons = {}
     for k in keys:
